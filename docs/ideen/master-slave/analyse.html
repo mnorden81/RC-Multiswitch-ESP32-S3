@@ -1,0 +1,289 @@
+<title>Master/Slave für Schaltmodule</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: eine Lesespalte (~72ch), Diagramme und Tabellen dürfen breiter scrollen */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --fg:#17211e; --muted:#56635e; --line:#d5ddd9;
+  --accent:#1d6b57; --accent-soft:#dcefe8; --warn:#9a5b00; --warn-soft:#fbefd9;
+  --bad:#a3302a; --bad-soft:#f8e1df; --good:#2b7a3d; --good-soft:#e0f1e3;
+  --code:#eef2f0;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111816; --surface:#18211e; --fg:#e3ebe7; --muted:#9aa9a3; --line:#2c3a35;
+  --accent:#5cc4a5; --accent-soft:#1c3a31; --warn:#e3a646; --warn-soft:#3a2c14;
+  --bad:#ee8079; --bad-soft:#3d1f1d; --good:#77c98a; --good-soft:#1d3523; --code:#1f2a26; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#18211e; --fg:#e3ebe7; --muted:#9aa9a3; --line:#2c3a35;
+  --accent:#5cc4a5; --accent-soft:#1c3a31; --warn:#e3a646; --warn-soft:#3a2c14;
+  --bad:#ee8079; --bad-soft:#3d1f1d; --good:#77c98a; --good-soft:#1d3523; --code:#1f2a26; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding-block:32px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:40px}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-size:clamp(30px,5vw,42px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:26px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:72ch}
+li{margin-bottom:6px}
+.lead{font-size:18px;color:var(--muted)}
+.meta{font-size:13px;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+section{min-width:0}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.summary ul{margin:0}
+.scroll{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.mono,th.mono{font-family:var(--f-mono)}
+.bytes{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.b{font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--surface);display:flex;flex-direction:column;align-items:center;min-width:52px}
+.b small{font-family:var(--f-body);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.b.k{border-color:var(--accent);background:var(--accent-soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{border-radius:10px;padding:16px 18px;min-width:0}
+.pro{background:var(--good-soft)} .pro h3{color:var(--good);margin-top:0}
+.con{background:var(--bad-soft)} .con h3{color:var(--bad);margin-top:0}
+.note{background:var(--warn-soft);border-radius:10px;padding:14px 18px}
+.note strong{color:var(--warn)}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font-family:var(--f-mono);font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tag.opt{background:var(--code);color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.chip.ok{background:var(--good-soft);color:var(--good)} .chip.no{background:var(--bad-soft);color:var(--bad)} .chip.mid{background:var(--warn-soft);color:var(--warn)}
+figure{margin:8px 0 16px}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+svg text{font-family:var(--f-body)}
+.dec{counter-reset:d;list-style:none;padding-left:0}
+.dec li{counter-increment:d;padding-left:34px;position:relative;margin-bottom:10px}
+.dec li::before{content:counter(d);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Analyse · Stand 02.12.2026 · PiperPilot</div>
+  <h1>Master/Slave-Funktion im Schaltmodul von Wilhelm Meier</h1>
+  <p class="lead">Wie das Kommando <code>InterModuleSlaveSet</code> funktioniert, was es kann und nicht kann, und wie es in RC-Multiswitch v5, RC_Common, CRSF-Router und Funk-Verbindung passen würde.</p>
+  <p class="meta">Quelle: github.com/wimalopaan/wmucpp (Stand 02.12.2026), Ordner <code>boards/rcmultiswitchG030</code> (STM32) und <code>boards/esp32/multiswitch</code> (neuer ESP32-C3-Port). Nur Analyse, kein Code geändert.</p>
+</header>
+
+<section class="summary">
+  <h2>Kurz gesagt</h2>
+  <ul>
+    <li>Der <b>Master</b> schickt bei jeder Änderung den Ein/Aus-Zustand seiner 8 Ausgänge als ein CRSF-Rundruf-Paket (10 Byte) auf den Bus.</li>
+    <li>Jeder <b>Slave</b> hört auf eine eingestellte Master-Adresse und lässt pro Ausgang wählen, ob er dem Master folgt. Bit N des Masters steuert immer Ausgang N des Slaves.</li>
+    <li>Der Nutzen liegt bei <b>lokal erzeugten Zuständen</b>: Blinken, Morse, Lauflicht, Failsafe-Muster laufen auf mehreren Modulen gleichzeitig. Reine Senderschalter kannst du schon heute über die MKan-Gruppenadresse spiegeln.</li>
+    <li><b>In deinem Aufbau würde es heute nicht ankommen</b>: dein Router gibt nichts zwischen Port B und C weiter, ein Modul schickt eigene Pakete nur nach oben, und der ELRS-Empfänger schickt sie nicht zurück.</li>
+    <li>Vorschlag: gleiches Paket wie Wilhelm (dann auch mit seinem G030 kompatibel), dazu Weiterleitung im RC_Common-Router, regelmäßige Auffrischung und Slave-Failsafe. Vier Stufen, siehe unten.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>So funktioniert es bei Wilhelm</h2>
+  <h3>Das Paket</h3>
+  <p>Ein normales CRSF-Command-Frame (Typ <code>0x32</code>) an die Rundruf-Adresse <code>0x00</code>, im Multiswitch-Bereich <code>0xA1</code>, Kommando <code>0x13</code>. Anders als bei Senderkommandos gibt es <b>keine zweite Kommando-Prüfsumme</b> (Polynom 0xBA), nur die normale Frame-CRC.</p>
+  <div class="scroll"><div class="bytes">
+    <div class="b">C8<small>Sync</small></div>
+    <div class="b">08<small>Länge</small></div>
+    <div class="b">32<small>Command</small></div>
+    <div class="b k">00<small>Ziel: alle</small></div>
+    <div class="b">C3<small>Absender</small></div>
+    <div class="b">A1<small>Switch</small></div>
+    <div class="b k">13<small>SlaveSet</small></div>
+    <div class="b k">03<small>Master-Adr.</small></div>
+    <div class="b k">25<small>8 Bits</small></div>
+    <div class="b">xx<small>CRC</small></div>
+  </div></div>
+  <p class="meta">Beispiel: Modul mit CRSF-Adresse 0xC3 und Switch-Adresse 3 meldet „Ausgänge 0, 2 und 5 an“ (0x25 = 0010 0101).</p>
+
+  <h3>Einstellungen im Lua-Menü</h3>
+  <div class="scroll"><table>
+    <tr><th>Wo</th><th>Feld</th><th>Bedeutung</th></tr>
+    <tr><td>Master</td><td><code>Global / Slave Cmd</code> Off/On</td><td>Sendet beim Einschalten einmal und dann bei jeder Änderung. Als Master-Kennung dient die eigene <code>Switch Addr</code>.</td></tr>
+    <tr><td>Slave</td><td><code>Global / Master</code> 0…255</td><td>Switch-Adresse des Masters, dem gefolgt wird.</td></tr>
+    <tr><td>Slave</td><td><code>Output N / Slave</code> Off/On</td><td>Ausgang N folgt Bit N des Masters. Er ignoriert dann normale Schaltbefehle vom Sender, virtuelle Gruppen und Lauflicht. Test und Failsafe wirken weiter.</td></tr>
+  </table></div>
+
+  <h3>Was genau übertragen wird</h3>
+  <ul>
+    <li>Der Ein/Aus-Zustand der „Hüllkurve“ jedes Ausgangs, also auch jeder Wechsel durch Intervall, Morse und Lauflicht. Jeder PWM-Wert über 0 zählt als „an“.</li>
+    <li>Nicht übertragen werden PWM-Wert, Helligkeit und einzelne PWM-Flanken. Der Slave nutzt seine eigenen PWM-, Intervall- und Morse-Einstellungen. Zum reinen Spiegeln muss man Intervall/Morse am Slave ausschalten, sonst blinkt es doppelt.</li>
+    <li>Gesendet wird nur bei Änderung. Es gibt <b>keine Quittung und keine regelmäßige Auffrischung</b>. Startet ein Slave neu, weiß er den Zustand erst beim nächsten Wechsel. Wilhelms Tipp: am Master <code>Slave Cmd</code> aus- und wieder einschalten.</li>
+  </ul>
+
+  <h3>Verkabelung und Transport</h3>
+  <p>Es gibt keine eigene Leitung. Das Paket läuft über den normalen CRSF-Anschluss. Wilhelm schreibt selbst: die Verbindung muss Rundrufe zwischen den Modulen weiterleiten, ein gemeinsamer Empfänger garantiert das nicht. Er empfiehlt seinen CRSF-Switch/Router. ELRS V3 leitet ohne Erweiterung nur die Adresse 0xC8 weiter, ELRS V4 kann volles CRSF-Routing, trotzdem ist pro Empfänger-UART nur ein Gerät vorgesehen.</p>
+  <p>Im selben Kommando-Bereich gibt es zwei Geschwister: <code>0x11</code> Lauflicht an nächstes Modul weitergeben und <code>0x12</code> Lauflicht-Gruppe stoppen. Die laufen über denselben Weg.</p>
+  <div class="note"><strong>Reifegrad:</strong> Beim STM32-G030 ist die Funktion nur bei den größeren Varianten eingeschaltet (<code>USE_SLAVE_COMMAND</code>, z. B. HW_MSW12). Der ESP32-C3-Port ist ganz neu, laut seinem README ist Master/Slave „noch nicht am realen Empfänger geprüft“.</div>
+</section>
+
+<section>
+  <h2>Was davon heute in deinem Aufbau ankäme</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Weg eines Master-Pakets durch Empfänger, Router und Funk">
+      <defs>
+        <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--good)"/></marker>
+        <marker id="no" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--bad)"/></marker>
+      </defs>
+      <g style="fill:var(--surface);stroke:var(--line);stroke-width:1.5">
+        <rect x="20" y="20" width="150" height="54" rx="8"/>
+        <rect x="300" y="20" width="160" height="54" rx="8"/>
+        <rect x="300" y="135" width="160" height="54" rx="8"/>
+        <rect x="80" y="255" width="190" height="54" rx="8"/>
+        <rect x="490" y="255" width="190" height="54" rx="8"/>
+        <rect x="560" y="135" width="180" height="54" rx="8"/>
+      </g>
+      <g style="fill:var(--fg)" font-size="14" font-weight="600" text-anchor="middle">
+        <text x="95" y="45">Sender</text>
+        <text x="380" y="45">ELRS-Empfänger</text>
+        <text x="380" y="160">CRSF-Router</text>
+        <text x="175" y="280">Multiswitch Master</text>
+        <text x="585" y="280">Multiswitch Slave</text>
+        <text x="650" y="160">Funk-Teilnehmer</text>
+      </g>
+      <g style="fill:var(--muted)" font-size="12" text-anchor="middle">
+        <text x="95" y="62">EdgeTX + Widget</text>
+        <text x="380" y="62">V3: kein Rücklauf</text>
+        <text x="380" y="177">Port A oben, B / C / D unten</text>
+        <text x="175" y="297">an Port B</text>
+        <text x="585" y="297">an Port C</text>
+        <text x="650" y="177">über Port D (ESP-NOW)</text>
+      </g>
+      <!-- Sender -> RX -> Router -> beide: Senderkommandos ok -->
+      <path d="M170,40 H296" style="stroke:var(--good);stroke-width:2;fill:none" marker-end="url(#ok)"/>
+      <path d="M370,74 V131" style="stroke:var(--good);stroke-width:2;fill:none" marker-end="url(#ok)"/>
+      <path d="M330,189 L200,251" style="stroke:var(--good);stroke-width:2;fill:none" marker-end="url(#ok)"/>
+      <path d="M430,189 L560,251" style="stroke:var(--good);stroke-width:2;fill:none" marker-end="url(#ok)"/>
+      <!-- Master -> Router -> nach oben -->
+      <path d="M150,255 L310,193" style="stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:6 4" marker-end="url(#ok)"/>
+      <path d="M392,131 V78" style="stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:6 4" marker-end="url(#ok)"/>
+      <!-- B -> C nie -->
+      <path d="M270,282 H486" style="stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:3 4" marker-end="url(#no)"/>
+      <text x="378" y="274" text-anchor="middle" font-size="12" style="fill:var(--bad)">Router: B → C nie</text>
+      <!-- RX zurueck nein -->
+      <path d="M420,78 C470,95 470,115 430,131" style="stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:3 4" marker-end="url(#no)"/>
+      <text x="540" y="104" text-anchor="middle" font-size="12" style="fill:var(--bad)">kommt nicht zurück</text>
+      <!-- Router -> Funk: Master-Paket ja? nein, nur von A -->
+      <path d="M460,155 H556" style="stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:3 4" marker-end="url(#no)"/>
+      <!-- legend -->
+      <g font-size="12">
+        <line x1="20" y1="110" x2="50" y2="110" style="stroke:var(--good);stroke-width:2"/><text x="56" y="114" style="fill:var(--muted)">Senderkommando kommt an</text>
+        <line x1="20" y1="132" x2="50" y2="132" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4"/><text x="56" y="136" style="fill:var(--muted)">Master-Paket</text>
+        <line x1="20" y1="154" x2="50" y2="154" style="stroke:var(--bad);stroke-width:2;stroke-dasharray:3 4"/><text x="56" y="158" style="fill:var(--muted)">wird heute nicht weitergegeben</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Heute: Das Master-Paket geht nur nach oben Richtung Empfänger und Sender. Kein anderes Modul sieht es.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <tr><th>Stelle</th><th>Heute (RC_Common 1.5.2)</th><th>Folge für Master/Slave</th></tr>
+    <tr><td>Router Port B ↔ C</td><td>„zwischen B und C nie“</td><td><span class="chip no">kommt nicht an</span></td></tr>
+    <tr><td>Eigene Pakete eines Moduls mit Router-Ports</td><td>gehen nur an Port A (nach oben)</td><td><span class="chip no">Module dahinter sehen nichts</span></td></tr>
+    <tr><td>ELRS-Empfänger</td><td>schickt ein Paket von seinem UART nicht auf denselben UART zurück</td><td><span class="chip no">kein Umweg über den Empfänger</span></td></tr>
+    <tr><td>Funk (ESP-NOW)</td><td>Teilnehmer sprechen nur mit Zentrale und Brücke, Zentrale gibt Rückkanal nur nach oben</td><td><span class="chip no">Teilnehmer ↔ Teilnehmer fehlt</span></td></tr>
+    <tr><td>Empfang im Multiswitch</td><td>nimmt Command-Frames unabhängig von der Zieladresse an, prüft keine zweite CRC</td><td><span class="chip ok">Paket wäre lesbar</span></td></tr>
+  </table></div>
+
+  <h3>Was du heute schon ohne neuen Code kannst</h3>
+  <p>Für Schalter, die vom <b>Sender</b> kommen: Am zweiten Modul eine MKan-Gruppenadresse auf die Adresse des ersten Moduls stellen und die Ausgänge auf Ausgang-Kanal 80 bis 87 legen. Beide Module bekommen dasselbe Widget-Kommando und schalten gleich. Das deckt nur Blinken, Morse und Lauflicht nicht ab, weil die im ersten Modul selbst entstehen.</p>
+</section>
+
+<section>
+  <h2>Vor- und Nachteile von Wilhelms Lösung</h2>
+  <div class="cols">
+    <div class="box pro">
+      <h3>Vorteile</h3>
+      <ul>
+        <li>Sehr einfach: ein 10-Byte-Paket, 8 Bits, keine neue Hardware.</li>
+        <li>Lokale Effekte (Intervall, Morse, Lauflicht, Failsafe-Muster) laufen auf mehreren Modulen synchron.</li>
+        <li>Pro Ausgang wählbar, der Rest bleibt normal steuerbar.</li>
+        <li>Ein zweites Modul wird zur Ausgangserweiterung, z. B. eine Platine vorne und eine hinten im Schiff.</li>
+        <li>Unabhängig vom Widget im Sender, nichts im Sender umzustellen.</li>
+        <li>Gleiches Paket bei STM32-G030 und ESP32-C3, also gemischt nutzbar, auch mit deinem G030-Modul.</li>
+      </ul>
+    </div>
+    <div class="box con">
+      <h3>Nachteile</h3>
+      <ul>
+        <li>Funktioniert nur, wenn der Bus Rundrufe zwischen Modulen weitergibt. Mit Empfänger allein meist nicht.</li>
+        <li>Keine Quittung und keine Auffrischung: nach Slave-Neustart oder einem verlorenen Paket falscher Zustand bis zum nächsten Wechsel.</li>
+        <li>Kein Slave-Failsafe, wenn nur der Master ausfällt. Der Slave hält dann den letzten Zustand.</li>
+        <li>Nur Ein/Aus, kein PWM-Wert. Starre Zuordnung Bit N → Ausgang N.</li>
+        <li>Fehlbedienung leicht möglich: eigenes Blinken am Slave überlagert das Master-Blinken, zwei Master mit gleicher Adresse stören sich.</li>
+        <li>Bei schnellem Blinken viele Pakete. Laufen sie nach oben zum Empfänger, kosten sie Telemetrie-Bandbreite.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Umsetzungsvorschlag für deine Module</h2>
+  <p>Grundidee: <b>dasselbe Paket wie Wilhelm</b>, damit G030 und ESP32 von Wilhelm mitspielen. Die Schwächen gleichen wir auf unserer Seite aus, ohne das Format zu ändern.</p>
+  <div class="steps">
+    <div class="step">
+      <h3>Stufe 1 · Transport im RC_Common-Router <span class="tag">RC_Common 1.6.0</span></h3>
+      <ul>
+        <li>Neue Regel nur für Modul-Rundrufe (<code>0x32</code>, Ziel <code>0x00</code>, Bereich <code>0xA1</code>, Kommando <code>0x10</code>–<code>0x13</code>): an alle anderen Ports weitergeben, also auch B ↔ C und D.</li>
+        <li>Eigene Rundrufe eines Moduls gehen zusätzlich an die eigenen unteren Ports, nicht nur nach oben.</li>
+        <li>Nach oben zum Empfänger nur wenn eingeschaltet (Standard aus), damit die Telemetrie frei bleibt.</li>
+        <li>Alle anderen Paketarten bleiben exakt wie heute. Die Regel wirkt im CRSF-Router S3, im RP2350-Router (gleicher RC_Common-Auszug) und in jedem Modul mit Router-Ports.</li>
+        <li>Kleine Hilfsfunktionen: <code>sendSlaveState(adr, bits)</code> und Erkennung des Pakets. Unit-Tests dazu im vorhandenen <code>tests/</code>-Ordner.</li>
+      </ul>
+    </div>
+    <div class="step">
+      <h3>Stufe 2 · Master und Slave im Multiswitch <span class="tag">v5.10</span></h3>
+      <ul>
+        <li>Master: Feld <b>„Master senden“</b> Aus/An. Sendet bei Änderung und zusätzlich <b>alle 1 s</b> den aktuellen Stand. Damit holt sich ein neu gestarteter Slave den Zustand von allein. Wilhelms Slaves stört das nicht.</li>
+        <li>Slave: Feld <b>„Folgt Master“</b> mit der Master-Adresse (Aus = 255).</li>
+        <li>Statt eines Schalters pro Ausgang passt es besser in dein System, <b>neue Werte im Ausgang-Kanal</b> anzubieten: „Master 1“ bis „Master 8“. So kann Master-Ausgang 3 auch auf Slave-Ausgang 6 liegen. Das kann Wilhelms Lösung nicht.</li>
+        <li><b>Slave-Failsafe</b>: kommt länger als 3 s nichts vom Master, gilt für diese Ausgänge das eingestellte Failsafe (Halten / Aus / Muster).</li>
+        <li>Schutz gegen Rückkopplung: Ein Modul wertet Pakete mit der eigenen Adresse nie aus. Ein Ausgang auf „Master N“ wird nie selbst weitergesendet.</li>
+        <li>Lua-Menü und WebUI bekommen die Felder, der Prüfstand wird neu erzeugt. Die Firmware bleibt eine für alle Platinen (C3, S3, Basis, TXRX).</li>
+      </ul>
+    </div>
+    <div class="step">
+      <h3>Stufe 3 · Funk-Verbindung <span class="tag">RC_Common 1.6.x · CRSF-Link</span></h3>
+      <ul>
+        <li>Die Zentrale reicht Modul-Rundrufe eines Teilnehmers an die anderen Teilnehmer weiter, die CRSF-Link-Brücke ebenso.</li>
+        <li>Damit kann ein Master am Kabel einen Slave per Funk steuern und umgekehrt. Bei 1-s-Auffrischung genügen wenige Pakete.</li>
+        <li>Hinweis Schleife: Ist ein Modul gleichzeitig per Kabel und per Funk angebunden, käme das Paket doppelt. Das schadet bei einem Zustandspaket nicht, ich würde aber im Lua-Status „doppelt verbunden“ anzeigen.</li>
+      </ul>
+    </div>
+    <div class="step">
+      <h3>Stufe 4 · Weitere Module <span class="tag opt">optional</span></h3>
+      <ul>
+        <li>Multiswitch-Sound S3: gleiche Felder wie Stufe 2 für die Schaltausgänge.</li>
+        <li>Soundmodule als Slave: ein Master-Bit könnte einen Sound auslösen, z. B. Horn, solange Ausgang 4 des Masters an ist.</li>
+        <li>Später möglich, ebenfalls kompatibel zu Wilhelm: Lauflicht über mehrere Module (<code>0x11</code>/<code>0x12</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Ablauf</h3>
+  <p>Wie bei dir üblich: erst ein HTML-Prüfstand mit zwei simulierten Modulen am Router (Master blinkt, Slave folgt, Slave-Neustart, Master-Ausfall), dann nach deinem OK der Code als PRs, danach dein Hardware-Test mit zwei Modulen an Port B und C. Ein Test mit einem Wilhelm-G030 als Slave wäre ein Bonus.</p>
+</section>
+
+<section>
+  <h2>Deine Entscheidungen</h2>
+  <ol class="dec">
+    <li><b>Überhaupt umsetzen?</b> Wenn du nur Senderschalter spiegeln willst, reicht die MKan-Gruppenadresse von heute.</li>
+    <li><b>Kompatibel zu Wilhelm</b> (gleiches Paket, meine Empfehlung) oder ein eigenes Format mit PWM-Wert und Quittung?</li>
+    <li><b>Zuordnung</b>: neue Ausgang-Kanal-Werte „Master 1–8“ (Empfehlung) oder Wilhelms fester Schalter pro Ausgang?</li>
+    <li><b>Welche Stufen</b>: 1 + 2 zuerst (Kabel über Router), Funk und Sound später?</li>
+  </ol>
+</section>
+
+<footer>Erstellt von PiperPilot mit Claude. Grundlage: Quellcode wimalopaan/wmucpp (GPL-3.0), RC-Multiswitch v5.05, RC_Common 1.5.2, RC-CRSF-Router-ESP32-S3. Es wurde kein Code verändert.</footer>
+</div>
