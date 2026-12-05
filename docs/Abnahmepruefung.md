@@ -27,7 +27,7 @@ Du brauchst:
 - PC mit Arduino IDE und USB-C-Kabel
 - Handy oder Laptop mit WLAN
 - 8 Testverbraucher, z. B. LED mit passendem Vorwiderstand oder 12-V-Glühlampe
-- Optional: FrSky FLVSS/MLVSS LiPo-Sensor mit Diode 1N4148, GPS-Modul (z. B. ATGM336H), ein bis zwei weitere fertige Module für die Kette
+- Optional: FrSky FLVSS/MLVSS LiPo-Sensor mit Diode 1N4148 und Widerstand 10 kΩ, GPS-Modul (z. B. ATGM336H), ein bis zwei weitere fertige Module für die Kette
 - JST-GH-4-Kabel 1:1 für die Modulkette
 
 ## 2. Sichtprüfung und Messung ohne Strom
@@ -166,7 +166,7 @@ UART B (J5) gibt es bei C3 und S3, UART C (J6) nur beim S3. Rolle und Baudrate s
 
 ### 9a. S.Port (LiPo-Sensor)
 
-FLVSS/MLVSS: TX des Ports über Diode 1N4148 und RX zusammen an die Signalleitung des Sensors.
+FLVSS/MLVSS: TX des Ports über Diode 1N4148 (Ring zum Sensor) und RX zusammen an die Signalleitung des Sensors. Notwendig: Widerstand 10 kΩ von der Signalleitung nach GND.
 
 | Nr | Prüfung | Erwartet | OK B | OK C (S3) | Notiz |
 | --- | --- | --- | --- | --- | --- |
