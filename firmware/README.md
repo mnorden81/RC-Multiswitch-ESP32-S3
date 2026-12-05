@@ -16,7 +16,7 @@ Arduino-Sketch in `RC_Multiswitch/`, gleicher Quellcode fuer C3, S3 und ab v5.00
 - C3: Ausgang 7/8 nur digital (an ab 50 %), Ausgang 1-6 PWM. S3: alle 8 PWM.
 - **UART B/C mit waehlbarer Rolle (ab v4.04):** UART B (C3 und S3) und UART C (nur S3) koennen im Lua-Menue (Ordner "UART B/C") oder in der Web-UI (RC-Tab) auf Aus, CRSF, S.Port, GPS oder Raw (ab v4.05) gestellt werden, wie beim Soundmodul. Ab v4.05 hat jeder UART eine eigene Baudrate (Lua-Felder ab v5.05: 23/24); beim Wechsel der Rolle wird die passende Baudrate gesetzt. Wirkt nach einem Neustart. Werkseinstellung: CRSF auf beiden.
   - CRSF: Modulkette zum naechsten Modul (siehe unten), nur bei RC-System CRSF.
-  - S.Port: bis zu 2 FrSky FLVSS/MLVSS LiPo-Sensoren (Poll-ID 0xA1 und 0x22), Anschluss TX ueber Diode 1N4148 und RX zusammen an die Signalleitung (siehe `sport_lipo.h`).
+  - S.Port: bis zu 2 FrSky FLVSS/MLVSS LiPo-Sensoren (Poll-ID 0xA1 und 0x22), Anschluss TX ueber Diode 1N4148 (Ring zum Sensor) und RX zusammen an die Signalleitung, dazu notwendig 10 kΩ von der Signalleitung nach GND (siehe `sport_lipo.h`).
   - GPS: NMEA-Empfaenger (z. B. ATGM336H), Baudrate 9600-115200 waehlbar.
   - Bei CRSF gehen Zellspannungen und GPS alle 100 ms als Telemetrie an den Sender. Bei SBUS werden die Werte nur im Debug-Tab angezeigt.
   - S.Port und GPS gibt es nur einmal: steht UART C auf derselben Rolle wie UART B, bleibt UART C aus.
