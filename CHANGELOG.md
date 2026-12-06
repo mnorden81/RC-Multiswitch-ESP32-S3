@@ -2,6 +2,11 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.06 (RC_Common 1.6.0)
+- LiPo-Sensoren (FrSky FLVSS/MLVSS an UART B/C mit Rolle S.Port) einstellbar: „LiPo Sensor 1“ und „LiPo Sensor 2“ wählen die Physical ID (ID 1–28, Werkseinstellung ID 2 = A1 und ID 3 = 22), „LiPo Quelle“ die Nummer der Zellspannungen im Sender (1+2 bis 15+16, Werkseinstellung 1+2). Haben mehrere Module LiPo-Sensoren, bekommt jedes Modul eine eigene Quelle, sonst überschreiben sich die Werte im Sender. Vorher waren die IDs fest A1/22 und jedes Modul sendete als Quelle 1 und 2.
+- Lua: Ordner „UART B/C“, Felder 35–37, nur sichtbar, wenn ein Port S.Port ist. Web-UI: Reiter RC-System, Karte „UART B/C“. Wirkt sofort, ohne Neustart. NVS `spid0 spid1 spsrc`, auch im Export/Import.
+- Noch nicht auf Hardware getestet.
+
 ## v5.05 (RC_Common 1.5.2)
 - Lua-Menü kürzer: statt acht Ordnern „Ausgang 1“ bis „Ausgang 8“ mit je 9 Feldern gibt es einen Ordner „Ausgaenge“. Oben wählt „Ausgang Nr“ (1–8) den Ausgang, darunter stehen Name, Quelle, Nr, Blink, AN, AUS, PWM Modus, Festwert und Test für diesen Ausgang. Gleiches Prinzip wie der Ordner „Sounds“ in den Soundmodulen. 34 statt 95 Lua-Felder, das Menü lädt deutlich schneller.
 - Neue Feldnummern: Ausgaenge 5–15, WLAN 16–19, UART B/C 20–24, LED Farbfolge 25, Platine 26, Funk 27–34. Gespeicherte Einstellungen bleiben erhalten (NVS unverändert); der Sender lädt das Menü nach dem Update neu.

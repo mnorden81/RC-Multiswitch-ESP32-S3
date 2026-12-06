@@ -172,7 +172,8 @@ FLVSS/MLVSS: TX des Ports über Diode 1N4148 (Ring zum Sensor) und RX zusammen a
 | --- | --- | --- | --- | --- | --- |
 | 9a.1 | Rolle S.Port, Neustart, Sensor an Akku | Debug-Reiter zeigt Zellspannungen (Abweichung zum Multimeter unter 0,05 V) | ☐ | ☐ | |
 | 9a.2 | Am Sender „Sensoren suchen“ | Zellspannungen kommen als Telemetrie an (alle 100 ms) | ☐ | ☐ | |
-| 9a.3 | Optional zweiter Sensor (Poll-ID 0x22) | beide Akkus werden angezeigt | ☐ | ☐ | |
+| 9a.3 | Optional zweiter Sensor auf ID 3 (22) umgestellt, „LiPo Sensor 2“ = ID 3 | beide Akkus werden angezeigt | ☐ | ☐ | |
+| 9a.4 | „LiPo Quelle“ auf 3+4, am Sender neu suchen | Zellen erscheinen als neue Sensoren (andere Quelle), alte bleiben stehen | ☐ | ☐ | |
 
 ### 9b. GPS
 
