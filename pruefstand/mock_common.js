@@ -347,3 +347,10 @@ PST.factory = function (o) {
     }
   };
 };
+// Hilfen fuer die Werkseinstellung: tiefe Kopie und Inhalt ersetzen (gleiche Referenz)
+PST.copy = function (x) { return JSON.parse(JSON.stringify(x)); };
+PST.assign = function (dst, src) {
+  Object.keys(dst).forEach(function (k) { delete dst[k]; });
+  Object.keys(src).forEach(function (k) { dst[k] = PST.copy(src[k]); });
+  return dst;
+};

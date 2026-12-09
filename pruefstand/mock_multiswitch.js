@@ -25,13 +25,13 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     };
   }
   var c = fresh();
-  // v5.07: Werkseinstellung (RC_Common factory_reset), die Platine bleibt
-  var factory = PST.factory({
-    ap: 'MultiSwitch', sounds: false,
+  // Werkseinstellung (RC_Common factory_reset), die Platine bleibt
+  var fdef = {
     save: function () { return JSON.parse(JSON.stringify(c)); },
     load: function (x) { c = x; },
     reset: function () { var keep = c.board; c = fresh(); if (sample) Object.keys(c).forEach(function (k) { if (k !== 'out' && sample[k] != null && typeof sample[k] === typeof c[k]) c[k] = sample[k]; }); c.board = keep; }
-  });
+  };
+  var factory = PST.factory({ ap: 'MultiSwitch', sounds: false, save: fdef.save, load: fdef.load, reset: fdef.reset });
   // Startwerte aus dem Code, wenn build.py handleConfig() ausgewertet hat
   var sample = ctx.variant.api && ctx.variant.api['GET /api/config'];
   if (sample) Object.keys(c).forEach(function (k) { if (k !== 'out' && sample[k] != null && typeof sample[k] === typeof c[k]) c[k] = sample[k]; });
@@ -120,7 +120,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     }
     if (path === '/api/save') return PST.json({ ok: true });
     if (path === '/api/wifi') { var w = body(b); if (w.on != null) apActive = !!w.on; return PST.json({ ok: true }); }
-    var fr = factory.handle(m, path, q); if (fr) return fr;   // v5.07 Werkseinstellung
+    var fr = factory.handle(m, path, q); if (fr) return fr;   // Werkseinstellung (RC_Common 1.7.0)
     if (path === '/api/restart') { setTimeout(PST.reboot, 300); return PST.json({ ok: true }); }
     return null;
   }
@@ -200,7 +200,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     }
   }, factory.lua, PST.funkLua(funkCfg, function () { return c.rc_system >= 5 ? c.rc_system - 4 : 0; }, function (v) { c.rc_system = 4 + Math.min(v, 2); }));
   return {
-    handle: handle, get: lua.get, set: lua.set, views: lua.views,
+    handle: handle, get: lua.get, set: lua.set, views: lua.views, factory: fdef,
     deviceName: function () { return c.dnam + '@' + c.modul_adress; },
     reboot: function () { boot.rc = c.rc_system; boot.board = c.board; },
     hw: function () {
