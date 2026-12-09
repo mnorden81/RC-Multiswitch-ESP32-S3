@@ -2,6 +2,14 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.07 (RC_Common 1.7.0)
+- Werkseinstellung neu, gleich in allen Modulen: Der Reset löscht alle Einstellungen (Ausgänge, Adressen, Gruppen, UART B/C, WLAN, Gerätename, Funk-Kopplung, LED-Farbfolge) und startet das Modul neu. Die Platine (C3/S3/Basis/TXRX) und die Flash-Backups bleiben erhalten.
+- Vorher legt das Modul eine Rückhol-Kopie der Einstellungen an. „Letzten Reset rückgängig“ (Web) bzw. Lua „Reset rueckgaengig“ spielt sie zurück.
+- Web-UI: Reiter WiFi, Karte „Werkseinstellungen“ mit Rückfrage im Fenster (`/api/factory`, `/api/factory/reset`, `/api/factory/undo`). Der alte Aufruf `/api/reset` entfällt.
+- Lua: neuer Ordner „Werkseinstellung“ (Felder 38–41). „Zuruecksetzen“ erst auf „Sicher?“ stellen, dann innerhalb von 10 s auf „JA, jetzt“.
+- BOOT-Taster (C3/S3) zählt jetzt beim Loslassen: 2–5 s = WLAN an/aus (wie bisher, aber erst beim Loslassen), 10–15 s = Werkseinstellung, über 15 s = nichts. Die LED zeigt beim Halten blau (WLAN), rot blinkend (weiter halten), rot (jetzt loslassen). Basis/TXRX hat keinen BOOT-Taster, dort Web und Lua.
+- Noch nicht auf Hardware getestet.
+
 ## v5.06 (RC_Common 1.6.0)
 - LiPo-Sensoren (FrSky FLVSS/MLVSS an UART B/C mit Rolle S.Port) einstellbar: „LiPo Sensor 1“ und „LiPo Sensor 2“ wählen die Physical ID (ID 1–28, Werkseinstellung ID 2 = A1 und ID 3 = 22), „LiPo Quelle“ die Nummer der Zellspannungen im Sender (1+2 bis 15+16, Werkseinstellung 1+2). Haben mehrere Module LiPo-Sensoren, bekommt jedes Modul eine eigene Quelle, sonst überschreiben sich die Werte im Sender. Vorher waren die IDs fest A1/22 und jedes Modul sendete als Quelle 1 und 2.
 - Lua: Ordner „UART B/C“, Felder 35–37, nur sichtbar, wenn ein Port S.Port ist. Web-UI: Reiter RC-System, Karte „UART B/C“. Wirkt sofort, ohne Neustart. NVS `spid0 spid1 spsrc`, auch im Export/Import.

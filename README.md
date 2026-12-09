@@ -63,7 +63,8 @@ Board: Waveshare ESP32-S3-Zero
 - CRSF auf UART A (Werkseinstellung ab v4.07), wahlweise SBUS. UART B und UART C per Lua oder Web-UI auf Aus, CRSF (Modulkette), S.Port, GPS oder Raw einstellbar, mit eigener Baudrate je UART. Beim GPS sucht die Baudrate „Auto“ (Vorgabe) die Rate selbst und stellt das GPS auf 115200 Baud und 10 Hz um, wie bei Betaflight. In der Modulkette ist jedes Modul mit eigener Adresse ueber Lua einzeln einstellbar. Lua-Menü ab v5.05: ein Ordner „Ausgaenge“, oben „Ausgang Nr“ (1–8) wählen, darunter die Einstellungen dieses Ausgangs; Felder ohne Wirkung werden ausgeblendet.
 - Funk ab v5.01 (ESP-NOW): RC-System „CRSF + Funk senden (Zentrale)“ am Modul, das am Empfänger hängt, und „CRSF aus Funk (Teilnehmer)“ an Modulen ohne Kabel zum Empfänger. Kanäle, Lua-Menü und Telemetrie laufen über Funk. Fahrzeug-Kennung und Funkkanal müssen überall gleich sein. Die Funk-Brücke (eigenes Repo ESP32_ESP-NOW_CRSF-Link) passt an jede Seite. Reiter „Funk“ in der Web-UI zeigt die Verbindungsqualität.
 - Gemeinsame Basis aller ESP32-Module seit v4.05: `firmware/RC_Multiswitch/src/RC_Common/` (siehe deren README).
-- BOOT-Taster 2 s halten: WLAN-AP ein/aus. Status-LED nur beim S3, ab v4.10 mit denselben Farben wie alle Module (grün langsam = OK, rot schnell = Failsafe, rot Aufblitzen = kein Signal, blau Doppelblitz = Adresskonflikt, violett = WLAN an).
+- BOOT-Taster 2–5 s halten und loslassen: WLAN-AP ein/aus. 10–15 s halten (LED rot) und loslassen: Werkseinstellung (ab v5.07). Status-LED nur beim S3, ab v4.10 mit denselben Farben wie alle Module (grün langsam = OK, rot schnell = Failsafe, rot Aufblitzen = kein Signal, blau Doppelblitz = Adresskonflikt, violett = WLAN an).
+- Werkseinstellung (ab v5.07): Web-UI Reiter WiFi, Lua-Ordner „Werkseinstellung“ oder BOOT-Taster 10–15 s. Löscht alle Einstellungen, Platine und Flash-Backups bleiben. Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
 - Details und Bauanleitung: [firmware/README.md](firmware/README.md). Alle Versionen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Firmware flashen
@@ -129,7 +130,7 @@ GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware b
 ### Weg 3: Update per WLAN (OTA)
 
 1. Die Datei `RC_Multiswitch.ino.bin` besorgen: aus GitHub (Weg 1, Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
-2. WLAN des Moduls einschalten: BOOT-Taste 2 s halten (oder Lua „WLAN“ bzw. automatisch nach 60 s ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
+2. WLAN des Moduls einschalten: BOOT-Taste 2–5 s halten und loslassen (oder Lua „WLAN“ bzw. automatisch nach 60 s ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
 3. Mit Handy oder PC in dieses WLAN gehen und im Browser http://192.168.1.1 öffnen.
 4. Reiter **WiFi**, Karte **Firmware-Update (OTA)**: die `.bin`-Datei auswählen und hochladen. Das Modul startet danach neu, die Einstellungen bleiben erhalten.
 
