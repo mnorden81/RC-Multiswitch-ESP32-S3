@@ -98,9 +98,12 @@ Zugang ab Werk: WLAN „MultiSwitch“, Passwort 123456789, Adresse http://192.1
 | 5.2 | Übersicht ansehen | Board C3 bzw. S3 und Version 4.07 angezeigt | ☐ | |
 | 5.3 | Reiter RC-System: prüfen, dass „CRSF (ELRS/TBS)“ gewählt ist (sonst wählen, speichern, neu starten) | nach dem Neustart steht CRSF; serieller Monitor zeigt „CRSF gestartet … Geraeteadresse 0xC0 Slot 0“ | ☐ | |
 | 5.4 | Reiter Ausgänge: eine Einstellung ändern, speichern, Strom aus und wieder an | Änderung ist noch da (NVS) | ☐ | |
-| 5.5 | BOOT-Taster 2 s halten | WLAN geht aus (Handy verliert Verbindung) | ☐ | |
-| 5.6 | BOOT-Taster nochmal 2 s halten | WLAN „MultiSwitch“ ist wieder da | ☐ | |
+| 5.5 | BOOT-Taster 2–5 s halten und loslassen (LED blau) | WLAN geht aus (Handy verliert Verbindung) | ☐ | |
+| 5.6 | BOOT-Taster nochmal 2–5 s halten und loslassen | WLAN „MultiSwitch“ ist wieder da | ☐ | |
 | 5.7 | Reiter WiFi: SSID ändern (z. B. MultiSwitch-Test), speichern, neu starten | neues WLAN erscheint; danach zurück auf „MultiSwitch“ | ☐ | |
+| 5.8 | Reiter WiFi, Karte „Werkseinstellungen“: Zurücksetzen, „Ja, zurücksetzen“ (ab v5.07) | Modul startet neu, WLAN wieder „MultiSwitch“, Ausgangsnamen wieder „Ausgang 1“ … | ☐ | |
+| 5.9 | Danach „Letzten Reset rückgängig“ | Modul startet neu, eigene Einstellungen (z. B. Namen) sind wieder da | ☐ | |
+| 5.10 | BOOT-Taster 10–15 s halten (LED erst rot blinkend, dann rot) und loslassen (S3/C3) | wie 5.8 | ☐ | |
 
 ## 6. Empfang vom Empfänger (CRSF, optional SBUS)
 
