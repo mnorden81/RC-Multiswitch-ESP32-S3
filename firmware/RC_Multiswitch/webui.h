@@ -628,6 +628,58 @@ rcFactoryCard(document.getElementById('rc-factory'),{btn:'btn btn-danger',btn2:'
   items:['Ausgänge: Kanal, Modus, PWM, Namen','Adresse, Gruppen, RC-System','UART B/C, LiPo-Sensoren','WLAN-Name, Passwort, Gerätename','Funk-Kopplung, LED-Farbfolge'],
   keep:'Platine, Flash-Backups'});
 </script>
+<div id="ota-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px">
+  <div style="max-width:420px">
+    <div style="font-size:20px;font-weight:bold;margin-bottom:10px">Firmware-Update läuft</div>
+    <div id="ota-lock-text" style="margin-bottom:14px">Bitte warten und nichts anklicken.</div>
+    <button class="btn" id="ota-lock-btn" style="display:none" onclick="window.location.reload()">Seite neu laden</button>
+  </div>
+</div>
+<script>
+// v5.10: Firmware-Update per WLAN abschirmen, wie im Multiswitch-Sound (v1.19).
+// Waehrend des Uploads laeuft nur die Datei an /api/otaupdate; alle anderen
+// Anfragen der Seite (Statusabfragen, Klicks) werden gar nicht erst gesendet,
+// weil der Webserver des Moduls waehrenddessen nichts anderes beantworten kann.
+var otaBusy=false;
+(function(){
+  var f=window.fetch;
+  window.fetch=function(u,o){ return otaBusy?Promise.reject(new Error('ota')):f.apply(this,arguments); };
+  var op=XMLHttpRequest.prototype.open, sd=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,u){ this._otaOk=String(u).indexOf('/api/otaupdate')>=0; return op.apply(this,arguments); };
+  XMLHttpRequest.prototype.send=function(){ if(otaBusy&&!this._otaOk){ var x=this; setTimeout(function(){ if(x.onerror)x.onerror(); },0); return; } return sd.apply(this,arguments); };
+})();
+function otaLock(on,text,showBtn){
+  const el=document.getElementById('ota-lock');
+  el.style.display=on?'flex':'none';
+  if(text) document.getElementById('ota-lock-text').textContent=text;
+  document.getElementById('ota-lock-btn').style.display=showBtn?'':'none';
+}
+// App-Bereich (ota_0/ota_1) beim Standard-Partitionsschema (4 MB): 0x140000
+const OTA_MAX_BYTES=0x140000;
+function otaFileCheck(file){
+  if(!file) return false;
+  if(/merged/i.test(file.name)||file.size>OTA_MAX_BYTES){
+    alert('Diese Datei ist das Komplett-Image ('+(file.size/1048576).toFixed(2)+' MB). Für das Update per WLAN bitte die Firmware-Datei nehmen: <chip>-app.bin (Web-Flasher/Release) bzw. RC_Multiswitch.ino.bin.');
+    return false;
+  }
+  return true;
+}
+function otaPrepare(){
+  otaBusy=true;
+  otaLock(true,'Bitte warten und nichts anklicken.',false);
+  // Falls die Verbindung abreisst (Modul startet neu), Seite nach 2 Minuten neu anbieten
+  setTimeout(function(){ if(otaBusy) otaLock(true,'Keine Antwort mehr. Neu mit dem WLAN des Moduls verbinden und die Seite neu laden.',true); },120000);
+}
+function otaFinished(ok){
+  if(ok){
+    otaLock(true,'Update erfolgreich. Das Modul startet neu, die Seite lädt in 15 Sekunden neu.',true);
+    setTimeout(function(){ window.location.reload(); },15000);
+    return;
+  }
+  otaBusy=false;
+  otaLock(false);
+}
+</script>
 <script>
 let state={},curOut=-1,pollTimer=null;
 const $ = id => document.getElementById(id);
@@ -1333,10 +1385,13 @@ async function importConfigData(data){
 // das Modul selbst neu; die Antwort trifft trotzdem noch ein, bevor die
 // Verbindung tatsaechlich abbricht.
 function uploadOtaFile(file){
+  // v5.10: Komplett-Image vorher abweisen, waehrend des Uploads Seite sperren
+  if(!otaFileCheck(file)){ $('ota-file').value=''; return; }
   // v4.05: gemeinsamer Upload aus /rc_common.js
   rcOtaUpload(file,$('ota-status'),$('ota-file'),function(ok,err){
+    otaFinished(ok);
     if(!ok) alert('Update fehlgeschlagen ('+rcErrText(err)+').');
-  },()=>rcBackupSnapshot(collectConfig));   // v4.06: vorher Backup im Flash
+  },()=>rcBackupSnapshot(collectConfig).then(otaPrepare));   // v4.06: vorher Backup im Flash
 }
 
 // ─── Backup im Flash des Moduls (v4.06, RC_Common config_backup) ───────

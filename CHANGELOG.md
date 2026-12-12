@@ -5,6 +5,7 @@ Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repo
 ## v5.10 (RC_Common 1.8.1)
 - Leckagesensor: neue Einstellung „Leck Schwelle“ (Digital, 1,0 / 1,5 / 2,0 / 2,5 / 3,0 V, Werkseinstellung 2,5 V). Auf Pins mit ADC (S3: UART C, RX = GPIO1) gilt der Fühler als nass, sobald die Spannung unter der Schwelle liegt. Grund: Hardwaretest mit Grove Water Sensor ohne VCC zeigte im Wasser 1,85 V, digital noch „trocken“ (trocken 3,15 V). Auf Pins ohne ADC und bei „Digital“ entscheidet wie bisher der Logikpegel.
 - Lua Feld 47 „Leck Schwelle“, Web-UI Karte „UART B/C“, NVS `lkthr`.
+- Web-UI Firmware-Update (OTA) wie im Multiswitch-Sound: Während des Uploads sperrt ein Hinweis „Firmware-Update läuft“ die ganze Seite, Statusabfragen ruhen. Danach „Update erfolgreich“, die Seite lädt nach 15 s neu. Ein Komplett-Image (merged.bin) wird vorher abgewiesen.
 - Testversion. Hardwaretest v5.09 (S3, UART C, Grove, Sprudelwasser): Alarm mit „TX als VCC“ (692 mV) und „Ohne VCC“ (1070 mV) erkannt.
 
 ## v5.09 (RC_Common 1.8.0)
