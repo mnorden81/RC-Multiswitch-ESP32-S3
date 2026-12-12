@@ -482,9 +482,11 @@ main{max-width:560px;margin:0 auto;padding:20px 14px 60px}
       <div class="row"><label>Leck Telemetrie ID</label>
         <select id="sel-leak-tid" onchange="onLeakChange()"></select>
       </div>
+      <div class="row"><label>Leck Schwelle</label>
+        <select id="sel-leak-thr" onchange="onLeakChange()"><option value="0">Digital</option><option value="1">1,0 V</option><option value="2">1,5 V</option><option value="3">2,0 V</option><option value="4">2,5 V</option><option value="5">3,0 V</option></select></div>
       <div class="row"><label>Leck Status</label><span id="leak-state">-</span></div>
       <div class="row"><label>Alarm testen</label><button class="btn" onclick="leakTest()">10 s</button></div>
-      <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">Wasserfühler (z.&nbsp;B. Grove Water Sensor) an RX und GND, +5V des Ports frei lassen. Ohne VCC: Fühler-VCC frei, der ESP misst mit seinem internen Pull-up. TX als VCC: Fühler-VCC an TX (empfindlicher). Gemessen wird 1× pro Sekunde, danach ist der Fühler spannungslos. Telemetrie als Temperatur-Sensor: Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100). Wirkt sofort, die Rolle nach einem Neustart.</span>
+      <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">Wasserfühler (z.&nbsp;B. Grove Water Sensor) an RX und GND, +5V des Ports frei lassen. Ohne VCC: Fühler-VCC frei, der ESP misst mit seinem internen Pull-up. TX als VCC: Fühler-VCC an TX (empfindlicher). Schwelle: nass, wenn die Spannung darunter liegt (nur UART C, RX = GPIO1 mit ADC; sonst und bei „Digital“ entscheidet der Logikpegel). Gemessen wird 1× pro Sekunde, danach ist der Fühler spannungslos. Telemetrie als Temperatur-Sensor: Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100). Wirkt sofort, die Rolle nach einem Neustart.</span>
       </div>
       <span style="color:var(--yellow);font-size:12px;display:none;margin-top:6px" id="portc-dup">UART C ist aus: S.Port, GPS und Raw laufen nur auf einem Port.</span>
       <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">CRSF = Modulkette zum naechsten Modul. S.Port = FrSky LiPo-Sensoren (FLVSS/MLVSS), GPS = NMEA-Empfaenger, Raw = UART offen ohne Auswertung. Beim Wechsel der Rolle wird die passende Baudrate vorgeschlagen. Bei CRSF gehen Zellspannungen und GPS als Telemetrie an den Sender. Wirkt nach einem Neustart.</span>
@@ -1053,7 +1055,7 @@ async function fetchConfig(){
   if(d.leak_mode!==undefined){   // v5.08
     let o='';for(let i=1;i<=30;i++)o+=`<option value="${i}">${i}</option>`;$('sel-leak-sec').innerHTML=o;
     o='';for(let i=0;i<=31;i++)o+=`<option value="${i}">${i}</option>`;$('sel-leak-tid').innerHTML=o;
-    $('sel-leak-mode').value=d.leak_mode;$('sel-leak-sec').value=d.leak_sec;$('sel-leak-tid').value=d.leak_tid;
+    $('sel-leak-mode').value=d.leak_mode;$('sel-leak-sec').value=d.leak_sec;$('sel-leak-tid').value=d.leak_tid;if(d.leak_thr!==undefined)$('sel-leak-thr').value=d.leak_thr;
   }
   $('row-portc').style.display=d.has_portc?'':'none';
   $('row-portc-baud').style.display=d.has_portc?'':'none';
@@ -1161,7 +1163,7 @@ function showSportRows(){
 async function onLeakChange(){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({leak_mode:parseInt($('sel-leak-mode').value),leak_sec:parseInt($('sel-leak-sec').value),
-      leak_tid:parseInt($('sel-leak-tid').value)})});
+      leak_tid:parseInt($('sel-leak-tid').value),leak_thr:parseInt($('sel-leak-thr').value)})});
   const h=$('port-hint'); h.textContent='Leckagesensor gespeichert.'; h.style.color='var(--green)';
 }
 async function leakTest(){
@@ -1636,6 +1638,7 @@ static void handleConfig() {
         j += "\"leak_mode\":" + String(g_leak.mode) + ",";   // v5.08
         j += "\"leak_sec\":" + String(g_leak.alarmSec) + ",";
         j += "\"leak_tid\":" + String(g_leak.teleId) + ",";
+        j += "\"leak_thr\":" + String(g_leak.thr) + ",";   // v5.10
 #if defined(UART_C_SERIAL)
         j += "\"has_portc\":true,";
 #else
@@ -1766,6 +1769,7 @@ static void handleConfig() {
     if (webJsonInt(body, "leak_mode", v) && v >= 0 && v <= 1 && (uint8_t)v != g_leak.mode) { g_leak.mode = (uint8_t)v; changed = true; }
     if (webJsonInt(body, "leak_sec", v) && v >= 1 && v <= 30 && (uint8_t)v != g_leak.alarmSec) { g_leak.alarmSec = (uint8_t)v; changed = true; }
     if (webJsonInt(body, "leak_tid", v) && v >= 0 && v <= 31 && (uint8_t)v != g_leak.teleId) { g_leak.teleId = (uint8_t)v; changed = true; }
+    if (webJsonInt(body, "leak_thr", v) && v >= 0 && v < LEAK_THR_COUNT && (uint8_t)v != g_leak.thr) { g_leak.thr = (uint8_t)v; changed = true; }   // v5.10
     if (webJsonInt(body, "leak_test", v)) leakTest(v ? 10000 : 0);
 
     String s;

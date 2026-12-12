@@ -5,6 +5,7 @@ void leakSanitize(LeakConfig& c) {
     if (c.mode > 1) c.mode = 0;
     if (c.alarmSec < 1 || c.alarmSec > 30) c.alarmSec = LEAK_DEFAULT.alarmSec;
     if (c.teleId > 31) c.teleId = LEAK_DEFAULT.teleId;
+    if (c.thr >= LEAK_THR_COUNT) c.thr = LEAK_DEFAULT.thr;
 }
 
 #ifdef ARDUINO
@@ -63,8 +64,10 @@ void leakUpdate() {
     }
     if (now - s_start < (s_cfg->mode == 1 ? 250UL : 50UL)) return;
     s_charging = false;
-    s_wet = digitalRead(s_rx) == LOW;
+    bool low = digitalRead(s_rx) == LOW;
     s_mv = isAdc1(s_rx) ? (int32_t)analogReadMilliVolts(s_rx) : -1;
+    int32_t thrMv = leakThrMilliVolts(s_cfg->thr);   // 1.8.1: Spannungsschwelle
+    s_wet = (s_mv >= 0 && thrMv > 0) ? (s_mv < thrMv) : low;
     digitalWrite(s_tx, LOW);
     pinMode(s_rx, OUTPUT);
     digitalWrite(s_rx, LOW);              // Fuehler spannungslos

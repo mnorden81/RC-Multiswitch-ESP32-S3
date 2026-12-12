@@ -9,7 +9,9 @@
 //                während der Messung (Grove: 1 MOhm Pull-up auf der Platine).
 // Einmal pro Sekunde messen (50 ms bzw. 250 ms), danach liegen beide Pins
 // auf LOW: der Fuehler ist spannungslos und korrodiert kaum. Entscheidung
-// digital (LOW = nass), die Spannung wird nur auf ADC1-Pins zur Info gelesen.
+// digital (LOW = nass) oder (ab 1.8.1) auf ADC1-Pins per Spannungsschwelle:
+// nass, wenn die Spannung unter der Schwelle liegt (empfindlicher, z. B.
+// Leitungswasser ohne VCC). Auf Pins ohne ADC1 immer digital.
 // Alarm nach alarmSec nassen Messungen in Folge, Ende nach ebenso vielen
 // trockenen. Telemetrie: CRSF-Temperatur-Frame (0x0D), Quelle teleId,
 // Wert 1 = Alarm (0 / 100), Wert 2 = Fuehler gerade nass (0 / 100).
@@ -22,8 +24,12 @@ struct LeakConfig {
     uint8_t mode;       // 0 ohne VCC, 1 TX als VCC
     uint8_t alarmSec;   // 1..30
     uint8_t teleId;     // 0..31, Quelle des Temperatur-Frames
+    uint8_t thr;        // 0 digital, 1..5 = Schwelle 1,0/1,5/2,0/2,5/3,0 V (1.8.1)
 };
-static constexpr LeakConfig LEAK_DEFAULT = {0, 3, 5};
+static constexpr LeakConfig LEAK_DEFAULT = {0, 3, 5, 4};
+static constexpr const char* LEAK_THR_OPTIONS = "Digital;1,0 V;1,5 V;2,0 V;2,5 V;3,0 V";
+static constexpr uint8_t LEAK_THR_COUNT = 6;
+inline int32_t leakThrMilliVolts(uint8_t thr) { return (thr >= 1 && thr < LEAK_THR_COUNT) ? 500 + 500 * (int32_t)thr : 0; }
 static constexpr const char* LEAK_MODE_OPTIONS = "Ohne VCC;TX als VCC";
 void leakSanitize(LeakConfig& c);
 

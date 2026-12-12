@@ -72,7 +72,7 @@
 #include "src/RC_Common/factory_reset.h"   // v5.07
 #include "src/RC_Common/leak_sensor.h"     // v5.08
 
-constexpr uint16_t Version = 509; // 5.09 - CRSF Parameter Version Number
+constexpr uint16_t Version = 510; // 5.10 - CRSF Parameter Version Number
 // v5.08: UART B/C Rolle "Leck" (Leckagesensor, RC_Common 1.8.0): Fuehler an
 //        RX und GND, ohne VCC oder TX als VCC. Lua UART B/C Felder 42-46,
 //        Web Karte UART B/C, Telemetrie CRSF-Temperatur (Quelle 5).
@@ -362,6 +362,7 @@ static void nvsWriteNow() {
     p.putUChar("lkmode", g_leak.mode);       // v5.08
     p.putUChar("lksec", g_leak.alarmSec);
     p.putUChar("lktid", g_leak.teleId);
+    p.putUChar("lkthr", g_leak.thr);         // v5.10
     funkConfigSave(p, g_funk);        // v5.01
     // v4.05: gemeinsame Schluessel aus RC_Common (settings_common.h)
     RcCommonSettings s;
@@ -432,6 +433,7 @@ static void nvsLoad() {
     g_leak.mode     = p.getUChar("lkmode", LEAK_DEFAULT.mode);       // v5.08
     g_leak.alarmSec = p.getUChar("lksec", LEAK_DEFAULT.alarmSec);
     g_leak.teleId   = p.getUChar("lktid", LEAK_DEFAULT.teleId);
+    g_leak.thr      = p.getUChar("lkthr", LEAK_DEFAULT.thr);   // v5.10
     leakSanitize(g_leak);
     funkConfigLoad(p, g_funk);                                 // v5.01
     // v4.05: gemeinsame Schluessel (RC_Common). Fehlen sie (erster Start
@@ -829,7 +831,7 @@ static void luaViewFunkInfo(uint8_t, LuaView& v, char* buf) {
 // Argument die Ausgang- bzw. UART-Nummer. Schreiben ist auf min/max der
 // gerade gesendeten Ansicht begrenzt.
 static constexpr uint8_t OUTS_FI          = 5;    // v5.05: Ordner "Ausgaenge"
-static constexpr uint8_t CRSF_PARAM_COUNT = 46;   // v5.06: +3 LiPo (35-37), v5.07: Werkseinstellung (38-41)
+static constexpr uint8_t CRSF_PARAM_COUNT = 47;   // v5.06: +3 LiPo (35-37), v5.07: Werkseinstellung (38-41), v5.08: Leck (42-46), v5.10: Leck Schwelle (47)
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -997,10 +999,10 @@ static void luaViewSport(uint8_t, LuaView& v, char*) {
 }
 
 // v5.08: Leckagesensor, nur sichtbar, wenn ein Port die Rolle Leck hat
-static uint8_t luaGetLeak(uint8_t i) { return i == 0 ? g_leak.mode : i == 1 ? g_leak.alarmSec : i == 2 ? g_leak.teleId : (leakTestActive() ? 1 : 0); }
+static uint8_t luaGetLeak(uint8_t i) { return i == 0 ? g_leak.mode : i == 1 ? g_leak.alarmSec : i == 2 ? g_leak.teleId : i == 4 ? g_leak.thr : (leakTestActive() ? 1 : 0); }
 static void    luaSetLeak(uint8_t i, uint8_t v) {
     if (i == 3) { leakTest(v ? 10000 : 0); return; }
-    if (i == 0) g_leak.mode = v; else if (i == 1) g_leak.alarmSec = v; else g_leak.teleId = v;
+    if (i == 0) g_leak.mode = v; else if (i == 1) g_leak.alarmSec = v; else if (i == 4) g_leak.thr = v; else g_leak.teleId = v;
     leakSanitize(g_leak); nvsSave();
 }
 static void luaViewLeak(uint8_t, LuaView& v, char*) {
@@ -1098,8 +1100,9 @@ static void buildLuaMenu() {
     m.u8(44, 20, "Leck Telemetrie ID", 0, 31, "", luaGetLeak, luaSetLeak, 2)->view = luaViewLeak;
     m.info(45, 20, "Leck Status", "")->view = luaViewLeakState;
     m.select(46, 20, "Leck testen", "Aus;10 s", luaGetLeak, luaSetLeak, 3)->view = luaViewLeak;
+    m.select(47, 20, "Leck Schwelle", LEAK_THR_OPTIONS, luaGetLeak, luaSetLeak, 4)->view = luaViewLeak;   // v5.10
     static_assert(OUTS_FI + 10 + 1 == 16, "Lua-Feldnummern nicht lueckenlos");
-    static_assert(42 + 4 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
+    static_assert(42 + 5 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
 }
 
 // ======== Webinterface ==========================================

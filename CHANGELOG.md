@@ -2,6 +2,11 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.10 (RC_Common 1.8.1)
+- Leckagesensor: neue Einstellung „Leck Schwelle“ (Digital, 1,0 / 1,5 / 2,0 / 2,5 / 3,0 V, Werkseinstellung 2,5 V). Auf Pins mit ADC (S3: UART C, RX = GPIO1) gilt der Fühler als nass, sobald die Spannung unter der Schwelle liegt. Grund: Hardwaretest mit Grove Water Sensor ohne VCC zeigte im Wasser 1,85 V, digital noch „trocken“ (trocken 3,15 V). Auf Pins ohne ADC und bei „Digital“ entscheidet wie bisher der Logikpegel.
+- Lua Feld 47 „Leck Schwelle“, Web-UI Karte „UART B/C“, NVS `lkthr`.
+- Testversion. Hardwaretest v5.09 (S3, UART C, Grove, Sprudelwasser): Alarm mit „TX als VCC“ (692 mV) und „Ohne VCC“ (1070 mV) erkannt.
+
 ## v5.09 (RC_Common 1.8.0)
 - Web-UI: „Leck Status“ im Reiter RC-System aktualisiert sich jetzt jede Sekunde (vorher nur, solange der Reiter Debug offen war). Ist die Rolle Leck gewählt, aber noch nicht aktiv, steht dort „aus - Neustart noetig“.
 - Testversion, noch nicht auf Hardware getestet.
