@@ -642,6 +642,19 @@ function showTab(t){
   if(t==='funk') startFunkPoll(); else stopFunkPoll();
   if(t==='overview'||t==='outputs'||t==='wifi') fetchStatus();
   if(t==='rc'||t==='wifi') fetchConfig();
+  if(t==='rc') startLeakPoll(); else stopLeakPoll();   // v5.09
+}
+// v5.09: Leck-Status auch im RC-Reiter jede Sekunde
+let leakTimer=null;
+function startLeakPoll(){stopLeakPoll();leakTimer=setInterval(pollLeak,1000);pollLeak();}
+function stopLeakPoll(){if(leakTimer)clearInterval(leakTimer);leakTimer=null;}
+async function pollLeak(){
+  if(!$('leak-rows')||$('leak-rows').style.display==='none')return;
+  const d=await api('/api/status');
+  if(!d||!d.ports)return;
+  const l=d.ports.leak;
+  $('leak-state').textContent=l?(l.state+(l.mv>=0?` (${l.mv} mV)`:'')):'aus - Neustart noetig';
+  $('leak-state').style.color=(l&&l.alarm)?'#c00':'';
 }
 
 async function api(path,opts={}){

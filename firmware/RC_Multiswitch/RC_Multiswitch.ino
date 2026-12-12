@@ -72,7 +72,7 @@
 #include "src/RC_Common/factory_reset.h"   // v5.07
 #include "src/RC_Common/leak_sensor.h"     // v5.08
 
-constexpr uint16_t Version = 508; // 5.08 - CRSF Parameter Version Number
+constexpr uint16_t Version = 509; // 5.09 - CRSF Parameter Version Number
 // v5.08: UART B/C Rolle "Leck" (Leckagesensor, RC_Common 1.8.0): Fuehler an
 //        RX und GND, ohne VCC oder TX als VCC. Lua UART B/C Felder 42-46,
 //        Web Karte UART B/C, Telemetrie CRSF-Temperatur (Quelle 5).
