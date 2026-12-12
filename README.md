@@ -4,7 +4,7 @@ RC-Multiswitch mit 8 Schaltkanaelen auf einem Waveshare ESP32-S3-Zero.
 
 Frueher `CRSF-Multiswitch-ESP32-S3`. Der neue Name ist neutral, weil der Multiswitch neben CRSF auch SBUS (UART A) als Eingang versteht.
 
-Gleiche Funktion wie die C3-Variante, aber mit dem ESP32-S3-Zero und einem dritten UART. Das PCB wurde vom C3-Layout uebernommen, die Leitungen am ESP32 sind neu verlegt (DRC steht noch aus).
+Gleiche Funktion wie die C3-Variante, aber mit dem ESP32-S3-Zero und einem dritten UART. Das PCB wurde vom C3-Layout uebernommen, die Leitungen am ESP32 sind neu verlegt. Fertige Firmware: [PiperPilot Web-Flasher](https://mnorden81.github.io/PiperPilot-Web-Flasher/) (Modul „RC-Multiswitch“).
 
 Dokumente:
 - [docs/Projektbeschreibung.docx](docs/Projektbeschreibung.docx): Projektbeschreibung
@@ -49,7 +49,7 @@ Board: Waveshare ESP32-S3-Zero
 | Frei | IO3 (Strapping), IO14-IO16 (Loetpads) |
 
 ### Anschluesse
-- CN1, J5, J6: UART A/B/C als JST-GH 4 (Footprint BM04B-GHS-TBT)
+- CN1, J5, J6: UART A/B/C als JST PH 4 horizontal (S4B-PH-K, bedrahtet)
 - CN2 Last 5-12 V (JST PH 2, max. ca. 2 A je Kontakt)
 - J1 Ausgaenge S0..S7
 
@@ -58,7 +58,7 @@ Board: Waveshare ESP32-S3-Zero
 - Empfehlung LED-Vorwiderstaende R1-R8 bei 3,3 V (ca. 5 mA, auch auf der Platine aufgedruckt): Rot/Gelb 270 R, Gruen 220 R, Blau/Weiss 56 R.
 - Footprint ESP32-S3-Zero_THT: 2x9, 2,54 mm, Reihenabstand 15,24 mm. Vor dem Layout 1:1 am echten Board pruefen.
 
-## Firmware (v5.05)
+## Firmware (v5.07)
 - Arduino-Sketch `firmware/RC_Multiswitch`, gleicher Quellcode fuer C3, S3 und den klassischen ESP32 (Platinen Basis/TXRX aus ESP32-Multiswitch-Basis_Ziege-One). Der Chip wird automatisch erkannt, Basis oder TXRX waehlt man in der Web-UI (Karte „Platine“) oder im Lua. Basis: MultiSwitch_ESP32_V3 v3.12.
 - CRSF auf UART A (Werkseinstellung ab v4.07), wahlweise SBUS. UART B und UART C per Lua oder Web-UI auf Aus, CRSF (Modulkette), S.Port, GPS oder Raw einstellbar, mit eigener Baudrate je UART. Beim GPS sucht die Baudrate „Auto“ (Vorgabe) die Rate selbst und stellt das GPS auf 115200 Baud und 10 Hz um, wie bei Betaflight. In der Modulkette ist jedes Modul mit eigener Adresse ueber Lua einzeln einstellbar. Lua-Menü ab v5.05: ein Ordner „Ausgaenge“, oben „Ausgang Nr“ (1–8) wählen, darunter die Einstellungen dieses Ausgangs; Felder ohne Wirkung werden ausgeblendet.
 - Funk ab v5.01 (ESP-NOW): RC-System „CRSF + Funk senden (Zentrale)“ am Modul, das am Empfänger hängt, und „CRSF aus Funk (Teilnehmer)“ an Modulen ohne Kabel zum Empfänger. Kanäle, Lua-Menü und Telemetrie laufen über Funk. Fahrzeug-Kennung und Funkkanal müssen überall gleich sein. Die Funk-Brücke (eigenes Repo ESP32_ESP-NOW_CRSF-Link) passt an jede Seite. Reiter „Funk“ in der Web-UI zeigt die Verbindungsqualität.
@@ -69,32 +69,26 @@ Board: Waveshare ESP32-S3-Zero
 
 ## Firmware flashen
 
-Es gibt drei Wege. Ein neues Modul wird einmal per USB geflasht (Weg 1 oder Weg 2), danach geht jedes Update bequem per WLAN (Weg 3).
+Es gibt vier Wege. Ein neues Modul wird einmal per USB geflasht (am einfachsten mit Weg 1), danach geht jedes Update bequem per WLAN (Weg 3).
 
 | Weg | Braucht | Einstellungen im Modul |
 |---|---|---|
-| 1. Fertige Datei aus GitHub + Web-Flasher | nur Chrome oder Edge | werden **gelöscht** |
+| 1. PiperPilot Web-Flasher | nur Chrome oder Edge | bleiben erhalten (beim Installieren „nicht löschen“ wählen) |
 | 2. Arduino IDE | Arduino IDE 2.x | bleiben erhalten |
 | 3. Update per WLAN | Handy oder PC mit WLAN | bleiben erhalten |
+| 4. Datei aus GitHub Actions + esptool-js | Chrome oder Edge, GitHub-Konto | werden **gelöscht** |
 
 Der Sketch ist für C3, S3 und ESP32 (Basis/TXRX) derselbe, das Board wird automatisch erkannt. Für dieses Repo (Waveshare ESP32-S3-Zero) gilt das Artefakt `RC_Multiswitch-S3` und die Einstellungen unten.
 
-### Weg 1: Fertige Firmware aus GitHub (ohne Arduino IDE)
+### Weg 1: PiperPilot Web-Flasher (am einfachsten)
 
-GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware bauen“).
+1. Modul mit einem USB-**Datenkabel** an den PC stecken (kein reines Ladekabel).
+2. In **Chrome** oder **Edge** den [PiperPilot Web-Flasher](https://mnorden81.github.io/PiperPilot-Web-Flasher/) öffnen (Firefox geht nicht).
+3. Bei **RC-Multiswitch** das Board **ESP32-S3** wählen, **Installieren** klicken und den COM-Port des Moduls wählen.
+4. Fragt der Flasher, ob das Modul gelöscht werden soll („Erase device“), **nicht löschen** wählen: Einstellungen bleiben erhalten. Löschen setzt alles auf Werkseinstellung (bei einem neuen Modul egal).
+5. Warten, bis die Installation fertig gemeldet wird. Fertig.
 
-1. Auf GitHub angemeldet sein (sonst gibt es keinen Download-Knopf).
-2. In diesem Repo oben auf **Actions** klicken, links den Workflow **Firmware bauen** wählen.
-3. Den obersten Lauf mit grünem Haken öffnen (Branch `main`).
-4. Ganz unten unter **Artifacts** **RC_Multiswitch-S3** herunterladen und die ZIP-Datei entpacken. Darin liegen u. a. `RC_Multiswitch.ino.merged.bin` (Komplett-Image für USB) und `RC_Multiswitch.ino.bin` (nur für Weg 3).
-   Steht dort nichts (Artefakte werden nach 90 Tagen gelöscht): rechts oben **Run workflow** → **Run workflow** klicken, nach ca. 3 Minuten ist ein neuer Lauf fertig.
-5. ESP32-S3-Zero mit einem USB-C-**Datenkabel** an den PC stecken (kein reines Ladekabel). Ein Treiber ist unter Windows 10/11 nicht nötig.
-6. In **Chrome** oder **Edge** die Seite https://espressif.github.io/esptool-js/ öffnen (Espressif-Web-Flasher, Firefox geht nicht).
-7. **Connect** klicken und den COM-Port des Moduls wählen. Klappt das nicht: Baudrate oben auf `115200` stellen und das Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
-8. Unter **Flash Address** `0x0` eintragen, mit **Datei auswählen** die `.merged.bin` wählen, dann **Program** klicken.
-9. Wenn unten „Leaving…“ steht, das USB-Kabel kurz abziehen und wieder einstecken. Fertig.
-
-> **Achtung:** Das Komplett-Image überschreibt den ganzen Flash (4 MB). Alle Einstellungen und die Sicherungen im Flash sind danach weg. Vorher in der Weboberfläche die Einstellungen als Datei sichern (Karte **Konfiguration sichern/wiederherstellen** → „Als Datei exportieren“) und hinterher dort wieder importieren. Wer die Einstellungen behalten will, nimmt Weg 2 oder 3.
+Der Web-Flasher bietet immer das [neueste freigegebene Release](https://github.com/mnorden81/RC-Multiswitch-ESP32-S3/releases/latest) an. Der Knopf **Vorschau** daneben zeigt Weboberfläche und Lua-Menü dieser Version im Browser. Findet der Flasher das Modul nicht: Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
 
 ### Weg 2: Arduino IDE
 
@@ -129,25 +123,41 @@ GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware b
 
 ### Weg 3: Update per WLAN (OTA)
 
-1. Die Datei `RC_Multiswitch.ino.bin` besorgen: aus GitHub (Weg 1, Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
+1. Die Datei `RC_Multiswitch.ino.bin` besorgen: aus dem [neuesten Release](https://github.com/mnorden81/RC-Multiswitch-ESP32-S3/releases/latest) (Datei `esp32s3-app.bin`), aus Weg 4 (Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
 2. WLAN des Moduls einschalten: BOOT-Taste 2–5 s halten und loslassen (oder Lua „WLAN“ bzw. automatisch nach 60 s ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
 3. Mit Handy oder PC in dieses WLAN gehen und im Browser http://192.168.1.1 öffnen.
 4. Reiter **WiFi**, Karte **Firmware-Update (OTA)**: die `.bin`-Datei auswählen und hochladen. Das Modul startet danach neu, die Einstellungen bleiben erhalten.
 
 Schlägt das Update fehl, läuft die alte Firmware einfach weiter. Das Modul beim Update am besten über den Empfänger/BEC versorgen, nicht nur über einen schwachen USB-Anschluss.
 
+### Weg 4: Datei aus GitHub Actions (nur falls der Web-Flasher nicht geht)
+
+GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware bauen“).
+
+1. Auf GitHub angemeldet sein (sonst gibt es keinen Download-Knopf).
+2. In diesem Repo oben auf **Actions** klicken, links den Workflow **Firmware bauen** wählen.
+3. Den obersten Lauf mit grünem Haken öffnen (Branch `main`).
+4. Ganz unten unter **Artifacts** **RC_Multiswitch-S3** herunterladen und die ZIP-Datei entpacken. Darin liegen u. a. `RC_Multiswitch.ino.merged.bin` (Komplett-Image für USB) und `RC_Multiswitch.ino.bin` (nur für Weg 3).
+   Steht dort nichts (Artefakte werden nach 90 Tagen gelöscht): rechts oben **Run workflow** → **Run workflow** klicken, nach ca. 3 Minuten ist ein neuer Lauf fertig.
+5. ESP32-S3-Zero mit einem USB-C-**Datenkabel** an den PC stecken (kein reines Ladekabel). Ein Treiber ist unter Windows 10/11 nicht nötig.
+6. In **Chrome** oder **Edge** die Seite https://espressif.github.io/esptool-js/ öffnen (Espressif-Web-Flasher, Firefox geht nicht).
+7. **Connect** klicken und den COM-Port des Moduls wählen. Klappt das nicht: Baudrate oben auf `115200` stellen und das Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
+8. Unter **Flash Address** `0x0` eintragen, mit **Datei auswählen** die `.merged.bin` wählen, dann **Program** klicken.
+9. Wenn unten „Leaving…“ steht, das USB-Kabel kurz abziehen und wieder einstecken. Fertig.
+
+> **Achtung:** Das Komplett-Image überschreibt den ganzen Flash (4 MB). Alle Einstellungen und die Sicherungen im Flash sind danach weg. Vorher in der Weboberfläche die Einstellungen als Datei sichern (Karte **Konfiguration sichern/wiederherstellen** → „Als Datei exportieren“) und hinterher dort wieder importieren. Wer die Einstellungen behalten will, nimmt Weg 1, 2 oder 3.
+
 ## Ordner
 - `hardware/`: KiCad-Projekt (Schaltplan, PCB, PDF, eigene Footprints, fp-lib-table). Entwurfsnotizen in [hardware/README-hardware.md](hardware/README-hardware.md). 3D-druckbares Gehaeuse in [hardware/gehaeuse/](hardware/gehaeuse/README.md).
-- `firmware/`: Firmware v5.05 (Arduino-Sketch).
+- `firmware/`: Firmware v5.07 (Arduino-Sketch).
 - `docs/`: Projektbeschreibung, Hardware-Beschreibung und Firmware-Spezifikation.
 
 ## Stand
-- Hardware: Schaltplan fertig, PCB vom C3 uebernommen und an U1 neu verlegt. DRC in KiCad steht noch aus, J6 nur vorlaeufig platziert.
-- Firmware: v5.04 kompiliert fuer C3, S3 und ESP32 (Basis/TXRX). Funk-Teilnehmer (S3) auf Hardware: Kanaele, WM und Lua laufen. v5.05 (Lua-Ordner „Ausgaenge“) noch nicht auf Hardware getestet.
+- Hardware: zwei KiCad-Projekte, NEG v0.4 (TBD62083APG, negativ schaltend) und POS v0.1 (TBD62783APG, positiv schaltend). ERC fuer NEG ohne Fehler (30.10.2026), Bestueckungsdruck am 10.12.2026 ueberarbeitet. Vor einer Bestellung die Gerber-Dateien neu exportieren.
+- Firmware: v5.07 (Werkseinstellung, RC_Common 1.7.0), baut fuer C3, S3 und ESP32 (Basis/TXRX). v5.05 am 30.11.2026 auf dem S3 getestet, Funk-Teilnehmer am 19.11.2026. v5.06 (LiPo-Sensoren) und v5.07 noch nicht auf Hardware getestet. Jede neue Version oben in der CHANGELOG.md wird beim Merge automatisch als Release fuer den Web-Flasher freigegeben.
 
 ## Offene Punkte
-- DRC in KiCad ausfuehren (an U1 sind laut PCB-Datei alle Anschluesse verlegt)
-- Platzierung von J6 (UART C) festlegen
+- DRC fuer NEG und POS in KiCad noch einmal nach dem neuen Bestueckungsdruck ausfuehren, Gerber neu exportieren
 - Footprint am echten Board pruefen
 - Firmware auf Hardware testen (Einzelmodul und Kette mit 2-3 Modulen)
 
