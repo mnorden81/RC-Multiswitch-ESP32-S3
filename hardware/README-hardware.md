@@ -24,7 +24,7 @@ Zuordnung so gewaehlt, dass die vorhandenen Leiterbahnen des C3-Layouts moeglich
 ## Symbol/Footprint
 - Pad-Nummern: linke Reihe 1..9 von oben (5V, GND, 3V3, IO1..IO6), rechte Reihe 10..18 von oben (TX43, RX44, IO13..IO7), USB oben.
 - Footprint `footprints.pretty/ESP32-S3-Zero_THT`: nur 2x9 Header, 2,54 mm Raster, Reihenabstand 15,24 mm (Waveshare-Wiki). Loetpads 14-16 und Rueckseitenpads sind nicht enthalten. Bindung per `fp-lib-table`.
-- Vor der Bestellung 1:1 am echten Board pruefen. Die Firmware (v5.05) ist auf dem S3-Zero getestet.
+- NEG-Platine am 12.12.2026 aufgebaut und erfolgreich getestet, Footprint passt.
 
 ## LED-Vorwiderstaende R1-R8 bei 3,3V (ca. 5mA, mittlere Helligkeit)
 | Farbe | Uf typ. | R |

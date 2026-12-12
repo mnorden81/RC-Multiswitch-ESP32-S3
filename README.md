@@ -153,13 +153,13 @@ GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware b
 - `docs/`: Projektbeschreibung, Hardware-Beschreibung und Firmware-Spezifikation.
 
 ## Stand
+- **Platine NEG (negativ schaltend) am 12.12.2026 aufgebaut und erfolgreich getestet.** Die POS-Variante ist noch nicht gebaut.
 - Hardware: zwei KiCad-Projekte, NEG v0.4 (TBD62083APG, negativ schaltend) und POS v0.1 (TBD62783APG, positiv schaltend). ERC fuer NEG ohne Fehler (30.10.2026), Bestueckungsdruck am 10.12.2026 ueberarbeitet. Vor einer Bestellung die Gerber-Dateien neu exportieren.
-- Firmware: v5.07 (Werkseinstellung, RC_Common 1.7.0), baut fuer C3, S3 und ESP32 (Basis/TXRX). v5.05 am 30.11.2026 auf dem S3 getestet, Funk-Teilnehmer am 19.11.2026. v5.06 (LiPo-Sensoren) und v5.07 noch nicht auf Hardware getestet. Jede neue Version oben in der CHANGELOG.md wird beim Merge automatisch als Release fuer den Web-Flasher freigegeben.
+- Firmware: v5.07 (Werkseinstellung, RC_Common 1.7.0), baut fuer C3, S3 und ESP32 (Basis/TXRX). v5.05 am 30.11.2026 auf dem S3 getestet, Funk-Teilnehmer am 19.11.2026. Platine NEG am 12.12.2026 erfolgreich getestet. Jede neue Version oben in der CHANGELOG.md wird beim Merge automatisch als Release fuer den Web-Flasher freigegeben.
 
 ## Offene Punkte
 - DRC fuer NEG und POS in KiCad noch einmal nach dem neuen Bestueckungsdruck ausfuehren, Gerber neu exportieren
-- Footprint am echten Board pruefen
-- Firmware auf Hardware testen (Einzelmodul und Kette mit 2-3 Modulen)
+- Kette mit 2-3 Modulen testen (Abnahmepruefung), POS-Variante aufbauen und testen
 
 ## Prüfstand (WebUI und Lua im Browser)
 
