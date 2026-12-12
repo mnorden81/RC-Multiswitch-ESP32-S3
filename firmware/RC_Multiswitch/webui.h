@@ -60,6 +60,7 @@ extern void          storageSave();
 extern void          nvsSave();
 extern uint8_t       g_sport_poll[2];    // v5.06: S.Port Poll-Bytes Sensor 1/2
 extern uint8_t       g_sport_src;        // v5.06: Index Zellen-Quelle
+extern LeakConfig    g_leak;             // v5.08: Leckagesensor
 extern void          nvsReset();
 extern bool          g_wifi_auto;          // NEU v2.00
 extern uint16_t      g_wifi_auto_timeout;  // NEU v2.00
@@ -470,6 +471,20 @@ main{max-width:560px;margin:0 auto;padding:20px 14px 60px}
         <select id="sel-sport-src" onchange="onSportChange()"></select>
       </div>
       <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">FrSky FLVSS ab Werk: ID 2 (A1). Ein zweiter Sensor am selben Kabel braucht eine andere ID (z.&nbsp;B. ID 3). LiPo Quelle: Nummer der Zellspannungen im Sender (Sensor 1 und 2). Haben mehrere Module LiPo-Sensoren, jedem Modul eine eigene Quelle geben. Wirkt sofort.</span>
+      </div>
+      <div id="leak-rows" style="display:none">
+      <div class="row"><label>Leck Versorgung</label>
+        <select id="sel-leak-mode" onchange="onLeakChange()"><option value="0">Ohne VCC (interner Pull-up)</option><option value="1">TX als VCC</option></select>
+      </div>
+      <div class="row"><label>Leck Alarm nach (s)</label>
+        <select id="sel-leak-sec" onchange="onLeakChange()"></select>
+      </div>
+      <div class="row"><label>Leck Telemetrie ID</label>
+        <select id="sel-leak-tid" onchange="onLeakChange()"></select>
+      </div>
+      <div class="row"><label>Leck Status</label><span id="leak-state">-</span></div>
+      <div class="row"><label>Alarm testen</label><button class="btn" onclick="leakTest()">10 s</button></div>
+      <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">Wasserfühler (z.&nbsp;B. Grove Water Sensor) an RX und GND, +5V des Ports frei lassen. Ohne VCC: Fühler-VCC frei, der ESP misst mit seinem internen Pull-up. TX als VCC: Fühler-VCC an TX (empfindlicher). Gemessen wird 1× pro Sekunde, danach ist der Fühler spannungslos. Telemetrie als Temperatur-Sensor: Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100). Wirkt sofort, die Rolle nach einem Neustart.</span>
       </div>
       <span style="color:var(--yellow);font-size:12px;display:none;margin-top:6px" id="portc-dup">UART C ist aus: S.Port, GPS und Raw laufen nur auf einem Port.</span>
       <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">CRSF = Modulkette zum naechsten Modul. S.Port = FrSky LiPo-Sensoren (FLVSS/MLVSS), GPS = NMEA-Empfaenger, Raw = UART offen ohne Auswertung. Beim Wechsel der Rolle wird die passende Baudrate vorgeschlagen. Bei CRSF gehen Zellspannungen und GPS als Telemetrie an den Sender. Wirkt nach einem Neustart.</span>
@@ -1022,6 +1037,11 @@ async function fetchConfig(){
   rcFillSportId($('sel-sport1'),d.sport_poll1);
   rcFillSelect($('sel-sport-src'),RC_SPORT_SRC,d.sport_src);
   showSportRows();
+  if(d.leak_mode!==undefined){   // v5.08
+    let o='';for(let i=1;i<=30;i++)o+=`<option value="${i}">${i}</option>`;$('sel-leak-sec').innerHTML=o;
+    o='';for(let i=0;i<=31;i++)o+=`<option value="${i}">${i}</option>`;$('sel-leak-tid').innerHTML=o;
+    $('sel-leak-mode').value=d.leak_mode;$('sel-leak-sec').value=d.leak_sec;$('sel-leak-tid').value=d.leak_tid;
+  }
   $('row-portc').style.display=d.has_portc?'':'none';
   $('row-portc-baud').style.display=d.has_portc?'':'none';
   $('portc-dup').style.display=d.portc_dup?'block':'none';
@@ -1123,6 +1143,17 @@ async function onPortChange(){
 function showSportRows(){
   const r=[parseInt($('sel-portb').value),parseInt($('sel-portc').value)];
   $('sport-rows').style.display=(r[0]===2||($('row-portc').style.display!=='none'&&r[1]===2))?'':'none';
+  $('leak-rows').style.display=(r[0]===5||($('row-portc').style.display!=='none'&&r[1]===5))?'':'none';   // v5.08
+}
+async function onLeakChange(){
+  await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({leak_mode:parseInt($('sel-leak-mode').value),leak_sec:parseInt($('sel-leak-sec').value),
+      leak_tid:parseInt($('sel-leak-tid').value)})});
+  const h=$('port-hint'); h.textContent='Leckagesensor gespeichert.'; h.style.color='var(--green)';
+}
+async function leakTest(){
+  await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leak_test:1})});
+  const h=$('port-hint'); h.textContent='Test-Alarm 10 s: Telemetrie meldet Alarm.'; h.style.color='var(--green)';
 }
 async function onSportChange(){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1375,6 +1406,11 @@ async function pollDebug(){
       });
       ph2+=`S.Port Polls: ${p.sport_polls}, Bytes: ${p.sport_bytes}, Frames: ${p.sport_frames}, CRC-Fehler: ${p.sport_crc}<br>`;
     }
+    if(p.leak){   // v5.08
+      const l=p.leak;
+      ph2+=`Leckagesensor: <b style="color:${l.alarm?'#c00':'inherit'}">${l.state}</b>`+(l.mv>=0?`, ${l.mv} mV`:'')+`, nasse Messungen in Folge ${l.wet_count}, Alarme ${l.alarms}<br>`;
+      if($('leak-state'))$('leak-state').textContent=l.state+(l.mv>=0?` (${l.mv} mV)`:'');
+    }
     if(p.gps){
       const g=p.gps;
       ph2+=`GPS: ${g.fix?'Fix':'kein Fix'}, ${g.sats} Sat., ${g.kmh.toFixed(1)} km/h<br>`;
@@ -1531,6 +1567,14 @@ static void handleStatus() {
         j += ",\"sport_frames\":" + String(sportGetValidFrames());
         j += ",\"sport_crc\":"    + String(sportGetCrcErrors());
     }
+    if (leakIsActive()) {   // v5.08
+        j += ",\"leak\":{\"state\":\"" + String(leakStateText()) + "\"";
+        j += ",\"alarm\":" + String(leakAlarm() ? "true" : "false");
+        j += ",\"wet\":" + String(leakWet() ? "true" : "false");
+        j += ",\"mv\":" + String(leakMilliVolts());
+        j += ",\"wet_count\":" + String(leakWetCount());
+        j += ",\"alarms\":" + String(leakAlarmCount()) + "}";
+    }
     if (gpsIsActive()) {
         j += ",\"gps\":{\"fix\":" + String(gpsHasFix() ? "true" : "false");
         j += ",\"sats\":" + String(gpsGetSatellites());
@@ -1576,6 +1620,9 @@ static void handleConfig() {
         j += "\"sport_poll0\":" + String(g_sport_poll[0]) + ",";   // v5.06
         j += "\"sport_poll1\":" + String(g_sport_poll[1]) + ",";
         j += "\"sport_src\":" + String(g_sport_src) + ",";
+        j += "\"leak_mode\":" + String(g_leak.mode) + ",";   // v5.08
+        j += "\"leak_sec\":" + String(g_leak.alarmSec) + ",";
+        j += "\"leak_tid\":" + String(g_leak.teleId) + ",";
 #if defined(UART_C_SERIAL)
         j += "\"has_portc\":true,";
 #else
@@ -1702,6 +1749,11 @@ static void handleConfig() {
     if (webJsonInt(body, "sport_src", v) && v >= 0 && v < SPORT_SRC_COUNT && (uint8_t)v != g_sport_src) {
       g_sport_src = (uint8_t)v; changed = true;
     }
+    // v5.08: Leckagesensor (wirkt sofort), leak_test = 10 s Test-Alarm
+    if (webJsonInt(body, "leak_mode", v) && v >= 0 && v <= 1 && (uint8_t)v != g_leak.mode) { g_leak.mode = (uint8_t)v; changed = true; }
+    if (webJsonInt(body, "leak_sec", v) && v >= 1 && v <= 30 && (uint8_t)v != g_leak.alarmSec) { g_leak.alarmSec = (uint8_t)v; changed = true; }
+    if (webJsonInt(body, "leak_tid", v) && v >= 0 && v <= 31 && (uint8_t)v != g_leak.teleId) { g_leak.teleId = (uint8_t)v; changed = true; }
+    if (webJsonInt(body, "leak_test", v)) leakTest(v ? 10000 : 0);
 
     String s;
     if (webJsonString(body, "dnam", s)) {

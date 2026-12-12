@@ -2,6 +2,12 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.08 (RC_Common 1.8.0)
+- UART B/C: neue Rolle „Leck“ für einen Leckagesensor (Wasserfühler, z. B. Seeed Grove Water Sensor). Fühler-Signal an RX, GND an GND, der +5V-Pin des Ports bleibt frei. Versorgung „Ohne VCC“ (interner Pull-up, Fühler-VCC frei) oder „TX als VCC“ (Fühler-VCC an TX, empfindlicher). Messung 1× pro Sekunde, danach ist der Fühler spannungslos.
+- Alarm nach einstellbaren 1–30 s nass (Werkseinstellung 3 s), Ende nach ebenso langer Trockenheit. Telemetrie als CRSF-Temperatur-Frame, Quelle „Leck Telemetrie ID“ (Werkseinstellung 5): Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100).
+- Lua: Ordner „UART B/C“, Felder 42–46 (Versorgung, Alarm nach, Telemetrie ID, Status, Test), nur sichtbar bei Rolle Leck. Web-UI: Karte „UART B/C“ und Diagnose. NVS `lkmode lksec lktid`.
+- Testversion, noch nicht auf Hardware getestet.
+
 ## v5.07 (RC_Common 1.7.0)
 - Werkseinstellung neu, gleich in allen Modulen: Der Reset löscht alle Einstellungen (Ausgänge, Adressen, Gruppen, UART B/C, WLAN, Gerätename, Funk-Kopplung, LED-Farbfolge) und startet das Modul neu. Die Platine (C3/S3/Basis/TXRX) und die Flash-Backups bleiben erhalten.
 - Vorher legt das Modul eine Rückhol-Kopie der Einstellungen an. „Letzten Reset rückgängig“ (Web) bzw. Lua „Reset rueckgaengig“ spielt sie zurück.
