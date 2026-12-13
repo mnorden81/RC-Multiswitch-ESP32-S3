@@ -58,12 +58,14 @@ Board: Waveshare ESP32-S3-Zero
 - Empfehlung LED-Vorwiderstaende R1-R8 bei 3,3 V (ca. 5 mA, auch auf der Platine aufgedruckt): Rot/Gelb 270 R, Gruen 220 R, Blau/Weiss 56 R.
 - Footprint ESP32-S3-Zero_THT: 2x9, 2,54 mm, Reihenabstand 15,24 mm. Vor dem Layout 1:1 am echten Board pruefen.
 
-## Firmware (v5.07)
+## Firmware (v5.12)
 - Arduino-Sketch `firmware/RC_Multiswitch`, gleicher Quellcode fuer C3, S3 und den klassischen ESP32 (Platinen Basis/TXRX aus ESP32-Multiswitch-Basis_Ziege-One). Der Chip wird automatisch erkannt, Basis oder TXRX waehlt man in der Web-UI (Karte „Platine“) oder im Lua. Basis: MultiSwitch_ESP32_V3 v3.12.
 - CRSF auf UART A (Werkseinstellung ab v4.07), wahlweise SBUS. UART B und UART C per Lua oder Web-UI auf Aus, CRSF (Modulkette), S.Port, GPS oder Raw einstellbar, mit eigener Baudrate je UART. Beim GPS sucht die Baudrate „Auto“ (Vorgabe) die Rate selbst und stellt das GPS auf 115200 Baud und 10 Hz um, wie bei Betaflight. In der Modulkette ist jedes Modul mit eigener Adresse ueber Lua einzeln einstellbar. Lua-Menü ab v5.05: ein Ordner „Ausgaenge“, oben „Ausgang Nr“ (1–8) wählen, darunter die Einstellungen dieses Ausgangs; Felder ohne Wirkung werden ausgeblendet.
 - Funk ab v5.01 (ESP-NOW): RC-System „CRSF + Funk senden (Zentrale)“ am Modul, das am Empfänger hängt, und „CRSF aus Funk (Teilnehmer)“ an Modulen ohne Kabel zum Empfänger. Kanäle, Lua-Menü und Telemetrie laufen über Funk. Fahrzeug-Kennung und Funkkanal müssen überall gleich sein. Die Funk-Brücke (eigenes Repo ESP32_ESP-NOW_CRSF-Link) passt an jede Seite. Reiter „Funk“ in der Web-UI zeigt die Verbindungsqualität.
 - Gemeinsame Basis aller ESP32-Module seit v4.05: `firmware/RC_Multiswitch/src/RC_Common/` (siehe deren README).
 - BOOT-Taster 2–5 s halten und loslassen: WLAN-AP ein/aus. 10–15 s halten (LED rot) und loslassen: Werkseinstellung (ab v5.07). Status-LED nur beim S3, ab v4.10 mit denselben Farben wie alle Module (grün langsam = OK, rot schnell = Failsafe, rot Aufblitzen = kein Signal, blau Doppelblitz = Adresskonflikt, violett = WLAN an).
+- Failsafe und Leck-Aktion je Ausgang (ab v5.12): bei Signalverlust Aus, Halten, An oder Blinken (langsam, schnell, Blitz) mit eigenem PWM-Wert. Mit Leckagesensor an UART B/C kann jeder Ausgang bei Leck-Alarm z. B. die Lenzpumpe einschalten oder ein Warnlicht blinken lassen, auch ohne Signal und mit Nachlauf. PWM-Quelle wahlweise Festwert, MWprop (Widget) oder RC-Kanal 1–16 (Poti/Schieber).
+- Tipp: Alle Module haben im WLAN dieselbe Adresse 192.168.1.1. Fehlen nach einem Update oder Modulwechsel Einstellungen in der Weboberfläche (z. B. die Leck-Zeilen), hat der Browser noch eine alte Datei zwischengespeichert: Seite mit **Strg+F5** neu laden.
 - Werkseinstellung (ab v5.07): Web-UI Reiter WiFi, Lua-Ordner „Werkseinstellung“ oder BOOT-Taster 10–15 s. Löscht alle Einstellungen, Platine und Flash-Backups bleiben. Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
 - Details und Bauanleitung: [firmware/README.md](firmware/README.md). Alle Versionen: [CHANGELOG.md](CHANGELOG.md).
 
