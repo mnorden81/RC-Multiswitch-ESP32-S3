@@ -4,7 +4,7 @@ Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repo
 
 ## v5.13 (RC_Common 1.8.1)
 - **Fix Lua-Menü (RC_Common 1.8.1):** Die Auswahlfelder „LiPo Sensor 1/2“ (28 Physical IDs) ergeben eine 320 Byte lange Antwort, der Puffer in CRSF_ESP32 hatte nur 256 Byte. Bei jedem Laden des Lua-Menüs schrieb die Firmware über das Pufferende und zerstörte Speicher, auch wenn die Felder ausgeblendet waren (seit RC_Common 1.6.0). Folgen z. B. beim CRSF-Router: „WLAN jetzt“ zeigte „ID 2 (A1)“ statt Ein/Aus, WLAN ging nicht an. Puffer jetzt 512 Byte mit Längenprüfung, INFO-Felder auf 64 Byte begrenzt, Host-Test mit den echten LiPo-Optionen.
-- Noch nicht auf Hardware getestet.
+- Auf Hardware getestet (13.12.2026).
 
 ## v5.12 (RC_Common 1.8.0)
 - Failsafe je Ausgang: bei Signalverlust Aus (Werkseinstellung, wie bisher), Halten (letzter Zustand mit Blinken und PWM), An, Blinken langsam (500/500 ms), Blinken schnell (100/100 ms) oder Blitz (100/900 ms), jeweils mit eigenem PWM-Wert. Gilt für alle Platinen (C3, S3, Basis, TXRX). Idee aus ESP32-SBus-Switch V0.81 von Der RC-Modellbauer, hier zusätzlich mit Blinken.
@@ -12,7 +12,7 @@ Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repo
 - PWM-Quelle „RC-Kanal 1–16“ in Web-UI (alle drei Konfigurationen) und Lua (PWM Modus „RC-Kanal“ + Feld „PWM Kanal“) wählbar: Helligkeit folgt einem Poti/Schieber, ein- und ausgeschaltet wird weiter über die Kanal-Quelle. Der Wert wird jetzt auf 0–255 begrenzt (vorher ergab das CRSF-Minimum 172 fast volle Helligkeit).
 - SBUS: ohne Frames gilt das Signal jetzt nach 1 s als weg (vorher 10 s). Das Failsafe-Bit wirkt wie bisher sofort, CRSF bleibt bei 2 s.
 - Lua neu: 48 „PWM Kanal“, 49 „Failsafe“, 50 „Failsafe PWM“, 51 „Bei Leck“, 52 „Leck PWM“ (Ordner Ausgaenge), 53 „Leck Nachlauf“ (Ordner UART B/C). Nicht passende Felder werden ausgeblendet. NVS `fsm0-7`, `fsv0-7`, `lkm0-7`, `lkv0-7`, `lknl`; Export/Import der Konfiguration nimmt sie mit.
-- Noch nicht auf Hardware getestet.
+- Auf Hardware getestet (13.12.2026).
 
 ## v5.11 (RC_Common 1.8.0)
 - Leckagesensor und Firmware-Update gemeinsam in RC_Common 1.8.0 zusammengefasst, damit alle Module (Multiswitch, Multiswitch-Sound, Sound Mini, Sound-Basis, CRSF-Router S3) gleich arbeiten: NVS, Lua-Felder 42–47, Web-Einstellungen und Status kommen aus `leak_sensor.*`, die Zeilen der Web-UI aus `/rc_common.js`. Bedienung und Feldnummern wie v5.10.
