@@ -65,6 +65,7 @@ Board: Waveshare ESP32-S3-Zero
 - Gemeinsame Basis aller ESP32-Module seit v4.05: `firmware/RC_Multiswitch/src/RC_Common/` (siehe deren README).
 - BOOT-Taster 2–5 s halten und loslassen: WLAN-AP ein/aus. 10–15 s halten (LED rot) und loslassen: Werkseinstellung (ab v5.07). Status-LED nur beim S3, ab v4.10 mit denselben Farben wie alle Module (grün langsam = OK, rot schnell = Failsafe, rot Aufblitzen = kein Signal, blau Doppelblitz = Adresskonflikt, violett = WLAN an).
 - Failsafe und Leck-Aktion je Ausgang (ab v5.12): bei Signalverlust Aus, Halten, An oder Blinken (langsam, schnell, Blitz) mit eigenem PWM-Wert. Mit Leckagesensor an UART B/C kann jeder Ausgang bei Leck-Alarm z. B. die Lenzpumpe einschalten oder ein Warnlicht blinken lassen, auch ohne Signal und mit Nachlauf. PWM-Quelle wahlweise Festwert, MWprop (Widget) oder RC-Kanal 1–16 (Poti/Schieber).
+- Tipp: Alle Module haben im WLAN dieselbe Adresse 192.168.1.1. Fehlen nach einem Update oder Modulwechsel Einstellungen in der Weboberfläche (z. B. die Leck-Zeilen), hat der Browser noch eine alte Datei zwischengespeichert: Seite mit **Strg+F5** neu laden.
 - Werkseinstellung (ab v5.07): Web-UI Reiter WiFi, Lua-Ordner „Werkseinstellung“ oder BOOT-Taster 10–15 s. Löscht alle Einstellungen, Platine und Flash-Backups bleiben. Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
 - Details und Bauanleitung: [firmware/README.md](firmware/README.md). Alle Versionen: [CHANGELOG.md](CHANGELOG.md).
 
