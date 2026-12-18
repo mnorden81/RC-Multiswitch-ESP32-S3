@@ -2,6 +2,10 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.14 (RC_Common 1.8.1)
+- **Alte Reste entfernt:** Kartentitel ohne alte Versionshinweise („WLAN dauerhaft aktiv (empfohlen, NEU v2.02)“, „WLAN jetzt (NEU v2.00)“, „Firmware-Update (OTA, NEU v2.00)“, „CRSF-Diagnose (NEU v2.00)“, Text „v4.06:“ bei der Flash-Sicherung). Leere JavaScript-Funktion `saveRc()` und der alte IP-Alias `AP_IP_STR` entfernt.
+- Funktion, API und Lua-Menü unverändert. Noch nicht auf Hardware getestet.
+
 ## v5.13 (RC_Common 1.8.1)
 - **Fix Lua-Menü (RC_Common 1.8.1):** Die Auswahlfelder „LiPo Sensor 1/2“ (28 Physical IDs) ergeben eine 320 Byte lange Antwort, der Puffer in CRSF_ESP32 hatte nur 256 Byte. Bei jedem Laden des Lua-Menüs schrieb die Firmware über das Pufferende und zerstörte Speicher, auch wenn die Felder ausgeblendet waren (seit RC_Common 1.6.0). Folgen z. B. beim CRSF-Router: „WLAN jetzt“ zeigte „ID 2 (A1)“ statt Ein/Aus, WLAN ging nicht an. Puffer jetzt 512 Byte mit Längenprüfung, INFO-Felder auf 64 Byte begrenzt, Host-Test mit den echten LiPo-Optionen.
 - Auf Hardware getestet (13.12.2026).
