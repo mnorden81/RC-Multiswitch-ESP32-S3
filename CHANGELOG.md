@@ -2,6 +2,14 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.15 (RC_Common 1.9.3)
+- **S.Port wie bei FrSky (aus der Sound-Basis v7.40–v7.43):** Das Modul pollt jede ID, die am S.Port-Bus antwortet, nicht mehr nur die zwei LiPo-IDs. Mehrere Sensoren an einer Leitung funktionieren wie an einem FrSky-Empfänger.
+- **Bis zu 6 LiPo-Sensoren:** „LiPo Sensor 1/2“ bleiben Pack 1/2, jeder weitere FLVSS mit eigener ID bekommt einen eigenen Pack mit eigener Zellen-Quelle (Basis + Pack-Nummer).
+- **Weitere Sensoren:** S.Port-GPS (Position, Höhe, Geschwindigkeit, Kurs, Satelliten; Vorrang vor einem NMEA-GPS), Vario, FAS (Spannung, Strom, Tank), Drehzahl, Temperatur T1/T2 (Quelle 10), Fahrtmesser. Telemetrie reihum, höchstens 2 Frames je 100 ms.
+- **Fix Lua-Menü (CRSF_ESP32 1.2.3):** Ordner werden in Chunks gesendet. Ein großer Ordner passte nicht ins 64-Byte-Paket und führte in der Sound-Basis zur Neustart-Schleife beim Laden des Lua.
+- Debug-Seite: LiPo-Packs mit ID, weitere S.Port-Werte und Bus-Scan unter UART B/C.
+- In der Sound-Basis auf Hardware getestet (2 FLVSS + GPS-Koordinator an einer Leitung). Im Multiswitch noch nicht auf Hardware getestet.
+
 ## v5.14 (RC_Common 1.8.1)
 - **Alte Reste entfernt:** Kartentitel ohne alte Versionshinweise („WLAN dauerhaft aktiv (empfohlen, NEU v2.02)“, „WLAN jetzt (NEU v2.00)“, „Firmware-Update (OTA, NEU v2.00)“, „CRSF-Diagnose (NEU v2.00)“, Text „v4.06:“ bei der Flash-Sicherung). Leere JavaScript-Funktion `saveRc()` und der alte IP-Alias `AP_IP_STR` entfernt.
 - Funktion, API und Lua-Menü unverändert. Noch nicht auf Hardware getestet.
