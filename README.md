@@ -59,6 +59,8 @@ Board: Waveshare ESP32-S3-Zero
 - CN2 Last 5-12 V (JST PH 2, max. ca. 2 A je Kontakt)
 - J1 Ausgaenge S0..S7
 
+**Anleitung S.Port-Kabel (LiPo-Sensor FLVSS):** Pinbild, Kabel mit Diode 1N4148 und 10 kΩ nach GND, Einstellung in Lua und WebUI: [Anleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-ESP32-S3/main/docs/sport-kabel.html) (Datei [`docs/sport-kabel.html`](docs/sport-kabel.html)).
+
 ### Hinweise
 - UART A liegt auf UART0: beim Booten gibt das ROM ein Log auf IO43 aus.
 - Empfehlung LED-Vorwiderstaende R1-R8 bei 3,3 V (ca. 5 mA, auch auf der Platine aufgedruckt): Rot/Gelb 270 R, Gruen 220 R, Blau/Weiss 56 R.
