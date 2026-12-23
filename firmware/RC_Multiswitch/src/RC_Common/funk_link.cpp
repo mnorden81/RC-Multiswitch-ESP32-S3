@@ -184,9 +184,6 @@ void FunkLink::radioStart() {
         esp_wifi_set_max_tx_power(cfg_.pwr * 4);
         esp_now_register_recv_cb(onRecvCb);
         esp_now_register_send_cb(onSentCb);
-#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 4, 0)
-        esp_wifi_config_espnow_rate(WIFI_IF_STA, WIFI_PHY_RATE_6M);   // wie Wilhelms Master
-#endif
         memset(wmPeer_, 0, 6);
         wmMasterPeer(BCAST);
         return;
@@ -740,8 +737,10 @@ static void wmTimerCb(void* arg) {
 
 bool FunkLink::wmMasterFound() const { return wm_.hasMaster((uint32_t)esp_timer_get_time()); }
 
-// Gegenstelle (Master oder Rundruf) mit Kanal 0 = aktueller Kanal und
-// 6 Mbit/s wie Wilhelms Master eintragen. Ein alter Master wird entfernt.
+// Gegenstelle (Master oder Rundruf) mit Kanal 0 = aktueller Kanal
+// eintragen. Ein alter Master wird entfernt. Die Antwort geht mit der
+// Standardrate (1 Mbit/s): der Master wartet bis 20 ms darauf, und so
+// bleibt die Firmware auf dem C3 klein genug.
 void FunkLink::wmMasterPeer(const uint8_t* mac) {
     if (mac != BCAST) {
         static const uint8_t zero[6] = {0, 0, 0, 0, 0, 0};
@@ -756,12 +755,6 @@ void FunkLink::wmMasterPeer(const uint8_t* mac) {
     pi.ifidx   = WIFI_IF_STA;
     pi.encrypt = false;
     if (esp_now_add_peer(&pi) != ESP_OK) { sendErr_++; return; }
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
-    esp_now_rate_config_t rc = {};
-    rc.phymode = WIFI_PHY_MODE_11G;
-    rc.rate    = WIFI_PHY_RATE_6M;
-    esp_now_set_peer_rate_config(mac, &rc);
-#endif
 }
 
 bool FunkLink::wmBegin() {
@@ -946,54 +939,52 @@ void FunkLink::wmLoop() {
     }
 }
 
+// Mit snprintf statt String-Verkettung: spart rund 2,5 kB Flash (C3 ist knapp)
 String FunkLink::wmStatusJson() const {
     uint32_t now = millis();
     uint32_t us = (uint32_t)esp_timer_get_time();
     bool con = wm_.connected(us), found = wm_.hasMaster(us);
-    char u[18];
+    char u[18], mac[18], mm[18], peer[300];
     funkUidText(cfg_, u);
-    String j = "{\"role\":\"" + String(funkRoleName(role_)) + "\"";
-    j += ",\"name\":\"" + jsonText(name_) + "\"";
-    j += ",\"addr_nr\":" + String(crsfAddr_ >= 0xC0 ? crsfAddr_ - 0xC0 : 0);
-    j += ",\"addr\":\"" + hexAddr(crsfAddr_) + "\",\"mac\":\"" + macText(myMac_) + "\"";
-    j += ",\"id\":0,\"ch\":" + String(wmCh_) + ",\"pwr\":" + String(cfg_.pwr);
-    j += ",\"rate\":10,\"back\":" + String(cfg_.back ? "true" : "false");
-    j += ",\"connected\":" + String(con ? "true" : "false");
-    uint32_t lostMs = wmLastMs_ ? now - wmLastMs_ : now - startMs_;
-    j += ",\"lost_ms\":" + String(lostMs);
-    j += ",\"loss\":" + String(worstLoss(), 1) + ",\"rssi\":" + String(worstRssi());
-    j += ",\"conflict\":false,\"dup_addr\":false";
-    j += ",\"own\":{\"ch_cable\":0,\"ch_funk\":" + String(cntLast_.rcIn);
-    j += ",\"frames_out\":" + String(cntLast_.framesOut) + ",\"frames_in\":" + String(cntLast_.framesIn);
-    j += ",\"sent\":" + String(wmRepLast_) + ",\"noack\":" + String(wmFail_);
-    j += ",\"qfull\":" + String(qFull_ + wmInFull_) + ",\"senderr\":" + String(sendErr_);
-    j += ",\"crc\":" + String(wmBad_) + ",\"stale\":" + String(wmMissed_) + ",\"rate_drop\":0}";
-    j += ",\"elrs\":" + String(elrsLink()) + ",\"restarts\":" + String(restarts_);
-    j += ",\"bundles_out\":" + String(wmReplies_) + ",\"bundles_in\":" + String(wm_.cycles);
-    j += ",\"elrs_drop\":" + String(elrsDrop_);
-    j += ",\"wm\":{\"uid\":\"" + String(u) + "\",\"found\":" + String(found ? "true" : "false");
-    j += ",\"slot\":" + String(wm_.slot == WM_NO_SLOT ? -1 : (int)wm_.slot);
-    j += ",\"valid\":" + String(wm_.valid ? "true" : "false");
-    j += ",\"scan\":" + String(!found && wmScanOk_ ? "true" : "false");
-    j += ",\"joins\":" + String(wm_.joins) + ",\"missed\":" + String(wmMissed_) + ",\"bad\":" + String(wmBad_) + "}";
-    j += ",\"total\":{\"frames_out\":" + String(cnt_.framesOut) + ",\"frames_in\":" + String(cnt_.framesIn);
-    j += ",\"sent\":" + String(cnt_.sent) + ",\"wr_bytes\":" + String(wrBytes_) + ",\"wr_resync\":" + String(wrResync_);
-    j += ",\"back_drop\":" + String(backDrop_) + ",\"no_peer\":" + String(noPeer_) + "}";
-    j += ",\"peers\":[";
+    snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X", myMac_[0], myMac_[1], myMac_[2], myMac_[3], myMac_[4], myMac_[5]);
+    peer[0] = 0;
     if (found) {
         bool alive = wmLastMs_ && now - wmLastMs_ <= ALIVE_MS;
         char a[24];
         if (wm_.slot == WM_NO_SLOT) snprintf(a, sizeof(a), "meldet an");
         else snprintf(a, sizeof(a), "Platz %u = 0x%02X", (unsigned)wm_.slot + 1, 0xD0 + wm_.slot);
-        j += "{\"name\":\"WM-Master (ELRS)\",\"role\":\"Zentrale\",\"partner\":true";
-        j += ",\"addr\":\"" + String(a) + "\",\"mac\":\"" + macText(wm_.master) + "\"";
-        j += ",\"pps\":" + String(wmCycLast_) + ",\"loss\":" + String(con ? wmLossOf(wmCycLast_) : 100.0f, 1);
-        j += ",\"rssi\":" + String(wmRssi_) + ",\"alive\":" + String(alive ? "true" : "false");
-        j += ",\"drops\":" + String(wmDrops_) + ",\"gap\":" + String(wmMaxGapMs_);
-        j += ",\"bundle\":true,\"up\":\"" + (alive ? upText(now - wmSinceMs_) : String("weg")) + "\"}";
+        const uint8_t* m = wm_.master;
+        snprintf(mm, sizeof(mm), "%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
+        String up = alive ? upText(now - wmSinceMs_) : String("weg");
+        snprintf(peer, sizeof(peer),
+                 "{\"name\":\"WM-Master (ELRS)\",\"role\":\"Zentrale\",\"partner\":true,\"addr\":\"%s\",\"mac\":\"%s\","
+                 "\"pps\":%lu,\"loss\":%.1f,\"rssi\":%d,\"alive\":%s,\"drops\":%lu,\"gap\":%lu,\"bundle\":true,\"up\":\"%s\"}",
+                 a, mm, (unsigned long)wmCycLast_, con ? wmLossOf(wmCycLast_) : 100.0f, (int)wmRssi_,
+                 alive ? "true" : "false", (unsigned long)wmDrops_, (unsigned long)wmMaxGapMs_, up.c_str());
     }
-    j += "]}";
-    return j;
+    uint32_t lostMs = wmLastMs_ ? now - wmLastMs_ : now - startMs_;
+    static char j[1400];   // nur aus dem Web-Handler (loop-Task)
+    snprintf(j, sizeof(j),
+             "{\"role\":\"%s\",\"name\":\"%s\",\"addr_nr\":%u,\"addr\":\"%s\",\"mac\":\"%s\",\"id\":0,\"ch\":%u,\"pwr\":%u,"
+             "\"rate\":10,\"back\":%s,\"connected\":%s,\"lost_ms\":%lu,\"loss\":%.1f,\"rssi\":%d,\"conflict\":false,\"dup_addr\":false,"
+             "\"own\":{\"ch_cable\":0,\"ch_funk\":%lu,\"frames_out\":%lu,\"frames_in\":%lu,\"sent\":%lu,\"noack\":%lu,"
+             "\"qfull\":%lu,\"senderr\":%lu,\"crc\":%lu,\"stale\":%lu,\"rate_drop\":0},"
+             "\"elrs\":%u,\"restarts\":%lu,\"bundles_out\":%lu,\"bundles_in\":%lu,\"elrs_drop\":%lu,"
+             "\"wm\":{\"uid\":\"%s\",\"found\":%s,\"slot\":%d,\"valid\":%s,\"scan\":%s,\"joins\":%lu,\"missed\":%lu,\"bad\":%lu},"
+             "\"total\":{\"frames_out\":%lu,\"frames_in\":%lu,\"sent\":%lu,\"wr_bytes\":%lu,\"wr_resync\":%lu,\"back_drop\":%lu,\"no_peer\":%lu},"
+             "\"peers\":[%s]}",
+             funkRoleName(role_), jsonText(name_).c_str(), (unsigned)(crsfAddr_ >= 0xC0 ? crsfAddr_ - 0xC0 : 0),
+             hexAddr(crsfAddr_).c_str(), mac, (unsigned)wmCh_, (unsigned)cfg_.pwr,
+             cfg_.back ? "true" : "false", con ? "true" : "false", (unsigned long)lostMs, worstLoss(), (int)worstRssi(),
+             (unsigned long)cntLast_.rcIn, (unsigned long)cntLast_.framesOut, (unsigned long)cntLast_.framesIn,
+             (unsigned long)wmRepLast_, (unsigned long)wmFail_, (unsigned long)(qFull_ + wmInFull_), (unsigned long)sendErr_,
+             (unsigned long)wmBad_, (unsigned long)wmMissed_,
+             (unsigned)elrsLink(), (unsigned long)restarts_, (unsigned long)wmReplies_, (unsigned long)wm_.cycles, (unsigned long)elrsDrop_,
+             u, found ? "true" : "false", wm_.slot == WM_NO_SLOT ? -1 : (int)wm_.slot, wm_.valid ? "true" : "false",
+             (!found && wmScanOk_) ? "true" : "false", (unsigned long)wm_.joins, (unsigned long)wmMissed_, (unsigned long)wmBad_,
+             (unsigned long)cnt_.framesOut, (unsigned long)cnt_.framesIn, (unsigned long)cnt_.sent, (unsigned long)wrBytes_,
+             (unsigned long)wrResync_, (unsigned long)backDrop_, (unsigned long)noPeer_, peer);
+    return String(j);
 }
 
 void FunkLink::registerWeb(WebServer& server) {
