@@ -3,5 +3,5 @@
 # Nach jeder Aenderung neu erzeugen: sha256sum RC_Multiswitch.ino board_config.h webui.h blink_presets.h
 384016a9f68799ae37bc3e079ddd7f7f856b18c1857a402f7dbf5ba86b88a200  RC_Multiswitch.ino
 ec0dad0a5127697e198c9f5a46bbedd217b0a8c5928cf98886546b92051186eb  board_config.h
-f4588092c2bcec2aa1616b533d16c01a769f54300e1928c3750bbbdcbc018232  webui.h
+5d8e918ee4df32eb1ef72f13b8328336fe9557e7ae6b324013b107e1994d4999  webui.h
 88e7f8edc778389dce4f4dfd9eb89c6a002da6ee4a72050133801d690016406f  blink_presets.h

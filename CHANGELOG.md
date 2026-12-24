@@ -9,6 +9,7 @@ Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repo
   - Abfrage und Antwort laufen in einer eigenen Task: die Antwort geht 200 µs nach jeder Abfrage (alle 10 ms) raus. Meldet der Master „ELRS-Link weg“ oder kommt 100 ms nichts, gibt das Modul keine Kanäle mehr aus und geht in seinen Failsafe. Bleibt die Sende-Quittung 100 ms aus, startet ESP-NOW neu.
   - Reiter Funk zeigt Master, Platz (Alias 0xD0 bis 0xD3), Abfragen pro Sekunde, RSSI, ELRS-Link und UID. Lua „Verbindung“: „suche Master, K…“ bzw. „Platz 1 K1 ok“.
   - Rückkanal (Lua-Menü, Telemetrie) wie beim Teilnehmer abschaltbar. Frames an den Empfänger (0xEC) und die Platz-Aliase sind für Wilhelms eigene Slaves und werden verworfen; das Lua-Menü des Moduls erscheint unter seiner eigenen Adresse.
+- Pilot 2 (nach dem ersten Test: Master gefunden, Anmeldung kam nie an): Funk sendet wie Wilhelms Master und Slaves mit 6 Mbit/s. Mit der Standardrate 1 Mbit/s war die Anmeldung zu lang für das 1,6-ms-Fenster des Masters. Reiter Funk zeigt beim Anmelden die Zahl der gesendeten Anmeldungen und verpassten Sendefenster.
 - Unser eigener Funk (Zentrale/Teilnehmer) bleibt unverändert. Host-Tests mit Paketen wie in Wilhelms `EspNowProtocol.cpp`. **Pilot, noch nicht auf Hardware getestet.**
 
 ## v5.18 (RC_Common 1.10.2)

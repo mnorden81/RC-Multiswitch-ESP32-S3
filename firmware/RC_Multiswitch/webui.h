@@ -1030,7 +1030,7 @@ async function fetchFunk(){
   if(f.wm){   // v5.19: WM-Master
     if(!f.wm.uid) w.push('Keine Bindephrase eingestellt: Reiter RC-System, Karte Funk.');
     else if(!f.wm.found) w.push('Suche den WM-Master (UID '+f.wm.uid+'), gerade Kanal '+f.ch+(f.wm.scan?'':' (Suche pausiert, solange ein Gerät am WLAN des Moduls hängt)')+'.');
-    else if(f.wm.slot<0) w.push('Master gefunden, Anmeldung läuft.');
+    else if(f.wm.slot<0) w.push('Master gefunden, Anmeldung läuft ('+f.wm.joins+' Anmeldungen gesendet, '+f.wm.missed+' Sendefenster verpasst, RSSI '+f.rssi+' dBm).');
     else if(!f.wm.valid) w.push('Master meldet: ELRS-Link weg. Ausgänge im Failsafe.');
   }
   if(!ok&&(f.role==='Teilnehmer'||f.role==='WM-Teilnehmer')) w.push('Failsafe: seit '+(f.lost_ms/1000).toFixed(1).replace('.',',')+' s nichts von der Zentrale. Ausgänge im Failsafe, an UART B/C geht nichts weiter.');

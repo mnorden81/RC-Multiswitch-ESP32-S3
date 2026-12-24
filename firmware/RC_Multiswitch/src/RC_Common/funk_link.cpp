@@ -184,6 +184,14 @@ void FunkLink::radioStart() {
         esp_wifi_set_max_tx_power(cfg_.pwr * 4);
         esp_now_register_recv_cb(onRecvCb);
         esp_now_register_send_cb(onSentCb);
+        // 6 Mbit/s wie Wilhelms Master und Slaves: Die Anmeldung muss
+        // spaetestens 1,6 ms nach der Suche beim Master sein. Mit der
+        // Standardrate 1 Mbit/s braucht sie allein in der Luft ~0,8 ms und
+        // kam im ersten Test nie an (v5.19 Pilot 2).
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+        esp_wifi_config_espnow_rate(WIFI_IF_STA, WIFI_PHY_RATE_6M);
+#pragma GCC diagnostic pop
         memset(wmPeer_, 0, 6);
         wmMasterPeer(BCAST);
         return;
@@ -738,9 +746,8 @@ static void wmTimerCb(void* arg) {
 bool FunkLink::wmMasterFound() const { return wm_.hasMaster((uint32_t)esp_timer_get_time()); }
 
 // Gegenstelle (Master oder Rundruf) mit Kanal 0 = aktueller Kanal
-// eintragen. Ein alter Master wird entfernt. Die Antwort geht mit der
-// Standardrate (1 Mbit/s): der Master wartet bis 20 ms darauf, und so
-// bleibt die Firmware auf dem C3 klein genug.
+// eintragen. Ein alter Master wird entfernt. Die Rate (6 Mbit/s) setzt
+// radioStart() fuer alle Gegenstellen.
 void FunkLink::wmMasterPeer(const uint8_t* mac) {
     if (mac != BCAST) {
         static const uint8_t zero[6] = {0, 0, 0, 0, 0, 0};
