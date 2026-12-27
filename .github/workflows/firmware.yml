@@ -25,6 +25,9 @@ jobs:
       # v5.00: Sketch identisch in C3-, S3- und Basis-Repo (gleiche FIRMWARE.sha256)
       - name: Firmware unveraendert (FIRMWARE.sha256)
         run: cd firmware/RC_Multiswitch && sha256sum -c --quiet FIRMWARE.sha256
+      # v5.24: Weboberflaeche wird gzip-komprimiert gesendet (webui_gz.h)
+      - name: Weboberflaeche komprimiert aktuell (webui_gz.h)
+        run: python3 firmware/RC_Multiswitch/webui_gz.py --check
       - name: Host-Tests (CRSF, Rollen, Lua-Menue, LED, Einstellungen)
         run: sh "$RC_COMMON/tests/run_tests.sh"
 
