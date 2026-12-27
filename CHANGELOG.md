@@ -5,6 +5,7 @@ Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repo
 ## v5.24 (RC_Common 1.14.0)
 - **Zwei Leckagesensoren getrennt.** Die Rolle Leck geht jetzt an UART B und UART C gleichzeitig. Jeder Fühler hat eigene Einstellungen (Versorgung, Alarm nach, Schwelle, Telemetrie-ID) und meldet einen eigenen Alarm. Vorgabe Telemetrie-ID: UART B 5, UART C 6. Lua: UART B wie bisher Felder 42-47 („Leck B …“), UART C neu 54-59 („Leck C …“). WebUI: Blöcke „Leck UART B“ und „Leck UART C“, Diagnose zeigt beide.
 - Die Leck-Aktion der Ausgänge wirkt, sobald einer der beiden Fühler Alarm meldet.
+- **Weboberfläche wird gzip-komprimiert gesendet** (webui_gz.h, erzeugt von webui_gz.py im Sketch-Ordner). Das spart rund 55 KB Flash. Ohne diese Änderung passte der C3 mit esp32-Core 3.3.12 (Arduino IDE) nicht mehr in den Speicher. Nach Änderungen an der Seite in webui.h: `python3 webui_gz.py` im Sketch-Ordner ausführen.
 - Update von einer Version mit einem Fühler: Die bisherigen Einstellungen bleiben bei dem UART, der Leck hatte. Der andere bekommt eine Kopie mit der nächsten Telemetrie-ID.
 - **Neue Versorgung „Modul S8050“** für das rote Wassersensor-Modul (Anschlüsse S/+/−): S an RX, + an TX, − an GND. Trocken liegt S bei 0 V, nass ab 0,1 V meldet der Fühler Leck. Die Schwelle gilt in dieser Betriebsart nicht.
 - Noch nicht auf Hardware getestet.
