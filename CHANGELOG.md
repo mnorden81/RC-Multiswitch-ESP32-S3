@@ -2,6 +2,10 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.25 (RC_Common 1.14.1)
+- **Schwelle bei „Modul S8050“ ausgeblendet (RC_Common 1.14.1).** Beim roten Modul wirkt die Schwelle nicht (nass ab 0,1 V fest). Die Zeile „Schwelle“ ist dann in der Weboberfläche und im Lua-Menü ausgeblendet, bei den anderen Versorgungen bleibt sie wie bisher.
+- Noch nicht auf Hardware getestet.
+
 ## v5.24 (RC_Common 1.14.0)
 - **Zwei Leckagesensoren getrennt.** Die Rolle Leck geht jetzt an UART B und UART C gleichzeitig. Jeder Fühler hat eigene Einstellungen (Versorgung, Alarm nach, Schwelle, Telemetrie-ID) und meldet einen eigenen Alarm. Vorgabe Telemetrie-ID: UART B 5, UART C 6. Lua: UART B wie bisher Felder 42-47 („Leck B …“), UART C neu 54-59 („Leck C …“). WebUI: Blöcke „Leck UART B“ und „Leck UART C“, Diagnose zeigt beide.
 - Die Leck-Aktion der Ausgänge wirkt, sobald einer der beiden Fühler Alarm meldet.
