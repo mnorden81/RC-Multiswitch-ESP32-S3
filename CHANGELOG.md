@@ -2,6 +2,10 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.26 (RC_Common 1.14.1)
+- **Platinenwahl beim klassischen ESP32 neu benannt und ergänzt:** „Basis“ heißt jetzt **„RC-Modellbauer D1“** (ESP32-SBus-Switch von Ziege-One, Ausgänge GPIO 18–27, unverändert). Neu ist **„Nachbau-TXRX-D1“** für den Switch aus Nachbau-ZiegeOne-ESP32D1-Sound-Switch: RX/TX auf der Platine, Ausgang 1–8 = GPIO 33, 26, 18, 19, 23, 5, 25, 27, damit die Ausgänge von der Steckseite gelesen 1–8 von links nach rechts laufen. Die frühere Platine „TXRX“ entfällt; wer sie gespeichert hatte, hat jetzt „Nachbau-TXRX-D1“. Auswahl in der Weboberfläche (RC → Platine) oder im Lua „Platine (Neustart)“, wirkt nach Neustart.
+- Noch nicht auf Hardware getestet.
+
 ## v5.25 (RC_Common 1.14.1)
 - **Schwelle bei „Modul S8050“ ausgeblendet (RC_Common 1.14.1).** Beim roten Modul wirkt die Schwelle nicht (nass ab 0,1 V fest). Die Zeile „Schwelle“ ist dann in der Weboberfläche und im Lua-Menü ausgeblendet, bei den anderen Versorgungen bleibt sie wie bisher.
 - Noch nicht auf Hardware getestet.
