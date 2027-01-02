@@ -148,7 +148,7 @@ VLOAD an CN2 (z. B. 12 V), an jedem Ausgang von J1 ein Testverbraucher. Einschal
 | 7.5 | nur C3: Ausgang 7 und 8 mit PWM Festwert 64 und 200 | 64 = aus, 200 = voll an (nur digital, an ab 50 %) | ☐ | |
 | 7.6 | nur S3: Ausgang 7 und 8 mit PWM Festwert 64 | gedimmt wie die anderen | ☐ | |
 | 7.7 | Ein Ausgang mit ca. 300-500 mA Last, 5 min an | Treiber handwarm, nicht heiß; Spannung am Ausgang (NEG gegen GND) unter ca. 0,5 V mit TBD62083APG bzw. 1,2 V mit ULN2803A | ☐ | ___ mA / ___ V |
-| 7.8 | Strom an CN2 mit allen 8 Ausgängen an messen | unter ca. 2 A (Grenze JST-PH-Kontakt) | ☐ | ___ A |
+| 7.8 | Strom an CN2 mit allen 8 Ausgängen an messen | unter ca. 1,5 A (Grenze Treiber U2) | ☐ | ___ A |
 
 ## 8. Lua-Menü am Sender
 
