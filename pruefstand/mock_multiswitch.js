@@ -171,7 +171,8 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     0x8E, 0x2F, 0xD0, 0x71, 0xF2, 0x53, 0x34, 0x95, 0x16, 0xB7, 0x98, 0x39, 0xBA, 0x1B];
   var lua = PST.mergeLua({
     get: {
-      luaGetAddr: function () { return c.modul_adress; }, luaGetCrsfCh: function () { return c.crsf_channel === 999 ? 0 : c.crsf_channel; },
+      luaGetAddr: function () { return c.modul_adress; },
+      luaGetGrpAddr: function (g) { var v = c['ek_gadr' + g]; return (v >= 0 && v <= 20) ? v + 1 : 0; },   // v5.32 luaGetCrsfCh: function () { return c.crsf_channel === 999 ? 0 : c.crsf_channel; },
       luaGetLedRgb: function () { return c.led_rgb ? 0 : 1; }, luaGetBoard: function () { return c.board; },
       luaGetOutNr: function () { return outSel; }, luaGetZero: function () { return 0; },
       luaGetSelQuelle: function () { return q(outSel); }, luaGetSelNr: function () { return nr(outSel); },
@@ -196,7 +197,8 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       luaGetBaud: function (i) { var b = i ? c.portc_baud : c.portb_baud; var L = [1, 9600, 19200, 38400, 57600, 115200, 230400, 420000]; return Math.max(0, L.indexOf(b)); }
     },
     set: {
-      luaSetAddr: function (a, v) { c.modul_adress = v; }, luaSetCrsfCh: function (a, v) { c.crsf_channel = v; },
+      luaSetAddr: function (a, v) { c.modul_adress = v; },
+      luaSetGrpAddr: function (g, v) { c['ek_gadr' + g] = (v === 0 || v > 21) ? 255 : v - 1; },   // v5.32 luaSetCrsfCh: function (a, v) { c.crsf_channel = v; },
       luaSetLedRgb: function (a, v) { c.led_rgb = v === 0; }, luaSetBoard: function (a, v) { c.board = v; },
       luaSetOutNr: function (a, v) { outSel = v; },
       luaSetSelQuelle: function (a, v) { setQN(outSel, v, nr(outSel)); }, luaSetSelNr: function (a, v) { setQN(outSel, q(outSel), v); },
@@ -227,6 +229,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     views: {
       luaShowGlobalFolder: function (it, v) { v.name = 'Global (Adr ' + c.modul_adress + ')'; },
       luaHideSbusOnly: function (it, v) { if (boot.rc >= 4) v.hidden = true; },
+      luaHideCrsfOnly: function (it, v) { if (boot.rc < 4) v.hidden = true; },   // v5.32
       luaShowOutName: function (it, v) { v.text = c.out[outSel].name; v.max = 0; v.value = 0; },
       luaViewSelBitNr: function (it, v) { var qq = q(outSel); if (qq === 1 || qq === 2) v.hidden = true; },
       luaViewSelKanalNr: function (it, v) { var qq = q(outSel); if (qq !== 1 && qq !== 2) v.hidden = true; },

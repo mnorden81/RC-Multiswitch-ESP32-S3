@@ -2,6 +2,11 @@
 
 Gleiche Firmware für alle Platinen, deshalb gleiche Versionsnummern in den Repos RC-Multiswitch-ESP32-C3, RC-Multiswitch-ESP32-S3 und (ab v5.00) ESP32-Multiswitch-Basis_Ziege-One. Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben.
 
+## v5.32 (RC_Common 1.15.2)
+- **MKan-Adressen jetzt auch im Lua.** Im Ordner „Global“ gibt es die neuen Felder „MKan1 Adresse“ und „MKan2 Adresse“ (Aus oder 0 bis 20). Sie stellen dasselbe ein wie „MKan Gruppe 1/2 Adresse“ auf der Weboberfläche (Reiter RC-System) und sind wie dort nur bei CRSF zu sehen. Das ELRS-Lua zeigt sie am Ende des Ordners, nach „Platine“.
+- Neue Lua-Feldnummern 62 und 63, alle anderen bleiben. Gespeicherte Einstellungen bleiben erhalten.
+- Noch nicht auf Hardware getestet.
+
 ## v5.31 (RC_Common 1.15.2)
 - **Fix: Im Lua stand unter „Ausgang-Quelle“ Kanal_L/Kanal_H oft weiter „Bit Nr“ statt „RC-Kanal Nr“ (und umgekehrt).** Die Funktion war richtig, nur die Beschriftung nicht: Die Firmware hat das Feld je nach Quelle umbenannt, das ELRS-Lua am Sender liest Feldnamen aber nur beim ersten Laden. Jetzt sind es zwei Felder, „Bit Nr“ (1–8, bei Einzelkanal, MKan1, MKan2) und „RC-Kanal Nr“ (1–16, bei Kanal_L, Kanal_H). Es ist immer nur das passende zu sehen, auch direkt nach dem Umstellen der Quelle.
 - „Test“ steht dafür jetzt am Ende des Ordners „Ausgänge“. Die übrigen Lua-Feldnummern bleiben, Einstellungen bleiben erhalten.
