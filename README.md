@@ -58,7 +58,7 @@ Auch der eigene Funk (Zentrale/Teilnehmer mit CRSF-Link) kann ab v5.20 statt der
 ## Hardware (v0.4 (PCB vom C3 uebertragen))
 Board: Waveshare ESP32-S3-Zero
 
-- Lastspannung 5-12 V (VLOAD) an CN2 (JST PH 2), TVS-Diode P6KE18A als Schutz.
+- Lastspannung 5-12 V (VLOAD) an CN2 (XT30PW-M liegend), TVS-Diode P6KE18A als Schutz.
 - Treiber TBD62083APG (DMOS, Nachfolger des ULN2803A, gleiche Pinbelegung; ein ULN2803A passt weiterhin in den Sockel), 8 Kanaele, max. 500 mA je Kanal, Summe aller Kanaele ca. 1,5 A. Spannungsabfall am Ausgang nur ca. 0,2-0,4 V statt ca. 1 V beim ULN2803A. Positiv schaltende Variante mit TBD62783APG siehe [hardware/README-hardware.md](hardware/README-hardware.md).
 - R9-R16 (THT 1/4 W) zwischen Treiber-Ausgang und Stiftleiste J1: kein Wert vorgegeben, der Anwender legt sie passend zu Verbraucher und Lastspannung aus.
 - R1-R8 und LED1-LED8 (3 mm) als Kontroll-LED je Kanal, vom Steuersignal Sn gegen GND. Werte legt der Anwender fest, eine Empfehlung ist auf der Platine aufgedruckt.
@@ -75,7 +75,7 @@ Board: Waveshare ESP32-S3-Zero
 
 ### Anschluesse
 - CN1, J5, J6: UART A/B/C als JST PH 4 horizontal (S4B-PH-K, bedrahtet)
-- CN2 Last 5-12 V (JST PH 2, max. ca. 2 A je Kontakt)
+- CN2 Last 5-12 V (XT30PW-M liegend, XT30-Stecker wie am Akku)
 - J1 Ausgaenge S0..S7
 
 **Anleitung S.Port-Kabel (LiPo-Sensor FLVSS):** Pinbild, Kabel mit Diode 1N4148 und 10 kΩ nach GND, Einstellung in Lua und WebUI: [Anleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-ESP32-S3/main/docs/sport-kabel.html) (Datei [`docs/sport-kabel.html`](docs/sport-kabel.html)).

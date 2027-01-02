@@ -1,11 +1,16 @@
 # RC-Multiswitch-ESP32-S3 (v0.4, PCB vom C3 uebertragen)
 Ein Multiswitch nach CRSF Multiswitch THT v1.1 mit Waveshare ESP32-S3-Zero, TBD62083APG (NEG) bzw. TBD62783APG (POS), 8 Kanaele.
 
-- Last: 5-12V (VLOAD, JST PH 2 an CN2, max. ca. 2A je Kontakt; TVS P6KE18A), max. 500mA je Kanal.
+- Last: 5-12V (VLOAD, XT30PW-M an CN2; TVS P6KE18A), max. 500mA je Kanal.
 - R9-R16 (THT 1/4W) zwischen Treiber-Ausgang und Stiftleiste J1: kein Wert vorgegeben, der Anwender legt sie je Verbraucher aus, Leistung beachten. Zuordnung: R9 = Ausgang 1 ... R16 = Ausgang 8 (seit 2026-12-04, vorher umgekehrt).
 - R1-R8 (Wert vom Anwender, Empfehlung auf der Platine) + LED1-8 (3mm): Kontroll-LED je Kanal, vom Steuersignal Sn gegen GND.
 - Keine Pulldowns, keine Widerstaende in den UART-Leitungen. ESP32 wird aus +5V von CN1 versorgt. Adresse per Firmware/Web-UI/Lua.
 - UART-Buchsen CN1, J5, J6 als JST PH 4 horizontal (S4B-PH-K, bedrahtet).
+
+## XT30PW-M fuer die Lastversorgung (2027-01-02)
+- CN2 ist jetzt ein XT30PW-M liegend (Footprint `Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal`, LCSC C431092), gleiche Belegung wie auf der Multiswitch-Sound und der Sound-SD: Pad 1 = GND, Pad 2 = VLOAD. Die Steckseite ragt ca. 1,7 mm ueber den linken Platinenrand.
+- Dafuer ist die Platine unten 5,5 mm laenger (S3 und C3 jetzt beide 66,52 x 56,1 mm, Unterkante y = 93,9). D1 (P6KE18A) sitzt direkt rechts neben dem Plus-Pad.
+- Bahnen zu CN2 und D1 neu verlegt (VLOAD F.Cu 0,8/0,5 mm, GND B.Cu 0,5 mm, ESP-GND 0,3 mm), alles andere unveraendert. Gerber neu exportieren. Das Gehaeuse (hardware/gehaeuse/) ist angepasst.
 
 ## Belegung (nur Header-Pins des S3-Zero, laut Waveshare-Pinout)
 Zuordnung so gewaehlt, dass die vorhandenen Leiterbahnen des C3-Layouts moeglichst passen:

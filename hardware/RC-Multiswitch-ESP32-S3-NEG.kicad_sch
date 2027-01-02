@@ -1780,7 +1780,7 @@
 					)
 				)
 			)
-			(property "Value" "Last 5-12V (JST PH)"
+			(property "Value" "Last 5-12V (XT30)"
 				(at 0 -6.58 0)
 				(effects
 					(font
@@ -7836,7 +7836,7 @@
 				)
 			)
 		)
-		(property "Value" "5-12V"
+		(property "Value" "XT30 5-12V"
 			(at 35.56 59.38 0)
 			(effects
 				(font
@@ -7844,7 +7844,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
 			(at 35.56 53.34 0)
 			(effects
 				(font
