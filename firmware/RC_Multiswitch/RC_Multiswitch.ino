@@ -75,7 +75,7 @@
 #include "src/RC_Common/leak_sensor.h"     // v5.08
 #include "src/RC_Common/rc_restart.h"      // v5.27: einheitlicher Neustart
 
-constexpr uint16_t Version = 531; // 5.31 - CRSF Parameter Version Number
+constexpr uint16_t Version = 532; // 5.32 - CRSF Parameter Version Number
 // v5.31: Lua "Bit Nr" und "RC-Kanal Nr" sind zwei Felder (ELRS-Lua liest Feldnamen
 //        nur beim ersten Laden, das Umbenennen je nach Quelle kam nicht an).
 // v5.28: MWprop auf pwm_wert 400-407 (vorher 200-207), Festwert 200-207 schaltete
@@ -803,7 +803,8 @@ static void einkanalFunctionSBUSGroup(uint8_t g, uint16_t channel) {
 // Zahlen-/Auswahlfelder des Ordners neu, darum ist "Name" eine Auswahl mit
 // nur einem Eintrag statt eines Info-Felds.
 //    0: Root  1: Info Version
-//    2: Folder "Global"  {3 Switch Addr, 4 SBUS EK Kanal, 25 LED Farbfolge, 26 Platine}
+//    2: Folder "Global"  {3 Switch Addr, 4 SBUS EK Kanal, 25 LED Farbfolge, 26 Platine,
+//       62 MKan1 Adresse, 63 MKan2 Adresse (v5.32, nur CRSF)}
 //    5: Folder "Ausgaenge" {6..15}
 //       6 Sel Ausgang Nr (nur Auswahl, nicht gespeichert)  7 Sel Name (nur Anzeige)
 //       8 Sel Ausgang-Quelle  9 U8 Bit Nr / RC-Kanal Nr  10 Sel Blink
@@ -825,8 +826,8 @@ static inline uint16_t crsfSlotDelayMs() { return (uint16_t)((uint8_t)constrain(
 // Ausgang_Kanal[x] -> Quelle (0=Einzelkanal,1=Kanal_L,2=Kanal_H,3=MKan1,4=MKan2)
 // + Kanalnummer (1-basiert). MKan1/MKan2 (NEU V3.00) nutzen Ausgang_Kanal
 // 80-87/88-95 (siehe Output()); die Gruppenadressen/-kanaele dafuer werden
-// aktuell NUR ueber die Web-UI konfiguriert (EK_Gruppen_Adresse[]/
-// SBUS_Gruppen_Channel[]/SBUS_Gruppen_Mode[]), nicht ueber dieses Lua-Menue.
+// ueber die Web-UI konfiguriert; die CRSF-Gruppenadressen (EK_Gruppen_Adresse[])
+// seit v5.32 auch im Lua (Global, 62/63), SBUS-Kanal/-Modus nur Web-UI.
 static uint8_t getKanalQuelle(int x) {
     int k = Ausgang_Kanal[x];
     if (k < 20) return 0;
@@ -929,7 +930,7 @@ static void luaViewFunkInfo(uint8_t, LuaView& v, char* buf) {
 // Argument die Ausgang- bzw. UART-Nummer. Schreiben ist auf min/max der
 // gerade gesendeten Ansicht begrenzt.
 static constexpr uint8_t OUTS_FI          = 5;    // v5.05: Ordner "Ausgaenge"
-static constexpr uint8_t CRSF_PARAM_COUNT = 61;   // v5.31: Test (61), v5.27: Neustart (60), v5.24: Leck UART C (54-59); v5.06: +3 LiPo (35-37), v5.07: Werkseinstellung (38-41), v5.08: Leck (42-46), v5.10: Leck Schwelle (47), v5.12: PWM Kanal, Failsafe, Leck-Aktion (48-53)
+static constexpr uint8_t CRSF_PARAM_COUNT = 63;   // v5.32: MKan1/2 Adresse (62-63), v5.31: Test (61), v5.27: Neustart (60), v5.24: Leck UART C (54-59); v5.06: +3 LiPo (35-37), v5.07: Werkseinstellung (38-41), v5.08: Leck (42-46), v5.10: Leck Schwelle (47), v5.12: PWM Kanal, Failsafe, Leck-Aktion (48-53)
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -946,6 +947,19 @@ static void    luaSetCrsfCh(uint8_t, uint8_t v) { CRSF_Channel = v; nvsSave(); }
 // Empfang und hat dort keine Wirkung.
 static void luaHideSbusOnly(uint8_t, LuaView& v, char*) {
     if (rcIsCrsf(RC_System_boot)) v.hidden = true;
+}
+// v5.32: MKan-Gruppenadressen (62/63) wie in der Web-UI nur bei CRSF.
+// Auswahl 0 = Aus (255), 1..21 = Adresse 0..20.
+static uint8_t luaGetGrpAddr(uint8_t g) {
+    int a = EK_Gruppen_Adresse[g];
+    return (a < 0 || a > 20) ? 0 : (uint8_t)(a + 1);
+}
+static void luaSetGrpAddr(uint8_t g, uint8_t v) {
+    EK_Gruppen_Adresse[g] = (v == 0 || v > 21) ? 255 : (int)v - 1;
+    nvsSave();
+}
+static void luaHideCrsfOnly(uint8_t, LuaView& v, char*) {
+    if (!rcIsCrsf(RC_System_boot)) v.hidden = true;
 }
 static uint8_t luaGetLedRgb(uint8_t)            { return g_led_rgb ? 0 : 1; }   // v4.10
 static void    luaSetLedRgb(uint8_t, uint8_t v) { g_led_rgb = (v == 0); nvsSave(); }
@@ -1253,7 +1267,10 @@ static void buildLuaMenu() {
     m.select(60, 0, "Neustart", "Nein;Jetzt", luaGetRestart, luaSetRestart);
     // v5.31: "Test" ans Ende des Ordners Ausgaenge (ID A + 10 ist jetzt PWM Festwert)
     m.select(61, A, "Test", "Aus;Ein", luaGetTest, luaSetSelTest);
-    static_assert(42 + LEAK_LUA_FIELDS - 1 + 6 + LEAK_LUA_FIELDS + 1 + 1 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
+    // v5.32: MKan-Gruppenadressen (Ordner Global), bisher nur in der Web-UI
+    m.select(62, 2, "MKan1 Adresse", "Aus;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20", luaGetGrpAddr, luaSetGrpAddr, 0)->view = luaHideCrsfOnly;
+    m.select(63, 2, "MKan2 Adresse", "Aus;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20", luaGetGrpAddr, luaSetGrpAddr, 1)->view = luaHideCrsfOnly;
+    static_assert(42 + LEAK_LUA_FIELDS - 1 + 6 + LEAK_LUA_FIELDS + 1 + 1 + 2 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
 }
 
 // ======== Webinterface ==========================================
